@@ -1,0 +1,379 @@
+{
+  "id": "kokoro",
+  "label": "Kokoro-82M",
+  "tagline": "Small, very accurate pronunciation \u00b7 54 voices \u00b7 9 languages",
+  "python": ".venv/bin/python",
+  "worker": "worker.py",
+  "license": "Apache-2.0",
+  "links": {
+    "repo": "https://github.com/thewh1teagle/kokoro-onnx",
+    "model": "https://huggingface.co/hexgrad/Kokoro-82M"
+  },
+  "features": {
+    "preset": true,
+    "design": false,
+    "clone": false,
+    "normalize": false
+  },
+  "options": {
+    "blend_voice": {
+      "label": "Blend with",
+      "choices": "voices",
+      "default": "none"
+    },
+    "speed": {
+      "type": "range",
+      "label": "Speed",
+      "min": 0.5,
+      "max": 2.0,
+      "step": 0.05,
+      "default": 1.0
+    },
+    "blend": {
+      "type": "range",
+      "label": "Blend amount",
+      "min": 0,
+      "max": 1,
+      "step": 0.05,
+      "default": 0.3,
+      "hint": "0 = main voice only, 1 = blend voice only"
+    },
+    "sentence_pause": {
+      "type": "range",
+      "label": "Pause between sentences (s)",
+      "min": 0,
+      "max": 1.5,
+      "step": 0.05,
+      "default": 0.25
+    }
+  },
+  "voices": [
+    "af_alloy",
+    "af_aoede",
+    "af_bella",
+    "af_heart",
+    "af_jessica",
+    "af_kore",
+    "af_nicole",
+    "af_nova",
+    "af_river",
+    "af_sarah",
+    "af_sky",
+    "am_adam",
+    "am_echo",
+    "am_eric",
+    "am_fenrir",
+    "am_liam",
+    "am_michael",
+    "am_onyx",
+    "am_puck",
+    "am_santa",
+    "bf_alice",
+    "bf_emma",
+    "bf_isabella",
+    "bf_lily",
+    "bm_daniel",
+    "bm_fable",
+    "bm_george",
+    "bm_lewis",
+    "ef_dora",
+    "em_alex",
+    "em_santa",
+    "ff_siwis",
+    "hf_alpha",
+    "hf_beta",
+    "hm_omega",
+    "hm_psi",
+    "if_sara",
+    "im_nicola",
+    "jf_alpha",
+    "jf_gongitsune",
+    "jf_nezumi",
+    "jf_tebukuro",
+    "jm_kumo",
+    "pf_dora",
+    "pm_alex",
+    "pm_santa",
+    "zf_xiaobei",
+    "zf_xiaoni",
+    "zf_xiaoxiao",
+    "zf_xiaoyi",
+    "zm_yunjian",
+    "zm_yunxi",
+    "zm_yunxia",
+    "zm_yunyang"
+  ],
+  "default_voice": "af_heart",
+  "voice_info": {
+    "af_alloy": {
+      "gender": "female",
+      "language": "American English",
+      "summary": "American English \u00b7 female"
+    },
+    "af_aoede": {
+      "gender": "female",
+      "language": "American English",
+      "summary": "American English \u00b7 female"
+    },
+    "af_bella": {
+      "gender": "female",
+      "language": "American English",
+      "summary": "American English \u00b7 female"
+    },
+    "af_heart": {
+      "gender": "female",
+      "language": "American English",
+      "summary": "American English \u00b7 female"
+    },
+    "af_jessica": {
+      "gender": "female",
+      "language": "American English",
+      "summary": "American English \u00b7 female"
+    },
+    "af_kore": {
+      "gender": "female",
+      "language": "American English",
+      "summary": "American English \u00b7 female"
+    },
+    "af_nicole": {
+      "gender": "female",
+      "language": "American English",
+      "summary": "American English \u00b7 female"
+    },
+    "af_nova": {
+      "gender": "female",
+      "language": "American English",
+      "summary": "American English \u00b7 female"
+    },
+    "af_river": {
+      "gender": "female",
+      "language": "American English",
+      "summary": "American English \u00b7 female"
+    },
+    "af_sarah": {
+      "gender": "female",
+      "language": "American English",
+      "summary": "American English \u00b7 female"
+    },
+    "af_sky": {
+      "gender": "female",
+      "language": "American English",
+      "summary": "American English \u00b7 female"
+    },
+    "am_adam": {
+      "gender": "male",
+      "language": "American English",
+      "summary": "American English \u00b7 male"
+    },
+    "am_echo": {
+      "gender": "male",
+      "language": "American English",
+      "summary": "American English \u00b7 male"
+    },
+    "am_eric": {
+      "gender": "male",
+      "language": "American English",
+      "summary": "American English \u00b7 male"
+    },
+    "am_fenrir": {
+      "gender": "male",
+      "language": "American English",
+      "summary": "American English \u00b7 male"
+    },
+    "am_liam": {
+      "gender": "male",
+      "language": "American English",
+      "summary": "American English \u00b7 male"
+    },
+    "am_michael": {
+      "gender": "male",
+      "language": "American English",
+      "summary": "American English \u00b7 male"
+    },
+    "am_onyx": {
+      "gender": "male",
+      "language": "American English",
+      "summary": "American English \u00b7 male"
+    },
+    "am_puck": {
+      "gender": "male",
+      "language": "American English",
+      "summary": "American English \u00b7 male"
+    },
+    "am_santa": {
+      "gender": "male",
+      "language": "American English",
+      "summary": "American English \u00b7 male"
+    },
+    "bf_alice": {
+      "gender": "female",
+      "language": "British English",
+      "summary": "British English \u00b7 female"
+    },
+    "bf_emma": {
+      "gender": "female",
+      "language": "British English",
+      "summary": "British English \u00b7 female"
+    },
+    "bf_isabella": {
+      "gender": "female",
+      "language": "British English",
+      "summary": "British English \u00b7 female"
+    },
+    "bf_lily": {
+      "gender": "female",
+      "language": "British English",
+      "summary": "British English \u00b7 female"
+    },
+    "bm_daniel": {
+      "gender": "male",
+      "language": "British English",
+      "summary": "British English \u00b7 male"
+    },
+    "bm_fable": {
+      "gender": "male",
+      "language": "British English",
+      "summary": "British English \u00b7 male"
+    },
+    "bm_george": {
+      "gender": "male",
+      "language": "British English",
+      "summary": "British English \u00b7 male"
+    },
+    "bm_lewis": {
+      "gender": "male",
+      "language": "British English",
+      "summary": "British English \u00b7 male"
+    },
+    "ef_dora": {
+      "gender": "female",
+      "language": "Spanish",
+      "summary": "Spanish \u00b7 female"
+    },
+    "em_alex": {
+      "gender": "male",
+      "language": "Spanish",
+      "summary": "Spanish \u00b7 male"
+    },
+    "em_santa": {
+      "gender": "male",
+      "language": "Spanish",
+      "summary": "Spanish \u00b7 male"
+    },
+    "ff_siwis": {
+      "gender": "female",
+      "language": "French",
+      "summary": "French \u00b7 female"
+    },
+    "hf_alpha": {
+      "gender": "female",
+      "language": "Hindi",
+      "summary": "Hindi \u00b7 female"
+    },
+    "hf_beta": {
+      "gender": "female",
+      "language": "Hindi",
+      "summary": "Hindi \u00b7 female"
+    },
+    "hm_omega": {
+      "gender": "male",
+      "language": "Hindi",
+      "summary": "Hindi \u00b7 male"
+    },
+    "hm_psi": {
+      "gender": "male",
+      "language": "Hindi",
+      "summary": "Hindi \u00b7 male"
+    },
+    "if_sara": {
+      "gender": "female",
+      "language": "Italian",
+      "summary": "Italian \u00b7 female"
+    },
+    "im_nicola": {
+      "gender": "male",
+      "language": "Italian",
+      "summary": "Italian \u00b7 male"
+    },
+    "jf_alpha": {
+      "gender": "female",
+      "language": "Japanese",
+      "summary": "Japanese \u00b7 female"
+    },
+    "jf_gongitsune": {
+      "gender": "female",
+      "language": "Japanese",
+      "summary": "Japanese \u00b7 female"
+    },
+    "jf_nezumi": {
+      "gender": "female",
+      "language": "Japanese",
+      "summary": "Japanese \u00b7 female"
+    },
+    "jf_tebukuro": {
+      "gender": "female",
+      "language": "Japanese",
+      "summary": "Japanese \u00b7 female"
+    },
+    "jm_kumo": {
+      "gender": "male",
+      "language": "Japanese",
+      "summary": "Japanese \u00b7 male"
+    },
+    "pf_dora": {
+      "gender": "female",
+      "language": "Portuguese (BR)",
+      "summary": "Portuguese (BR) \u00b7 female"
+    },
+    "pm_alex": {
+      "gender": "male",
+      "language": "Portuguese (BR)",
+      "summary": "Portuguese (BR) \u00b7 male"
+    },
+    "pm_santa": {
+      "gender": "male",
+      "language": "Portuguese (BR)",
+      "summary": "Portuguese (BR) \u00b7 male"
+    },
+    "zf_xiaobei": {
+      "gender": "female",
+      "language": "Mandarin",
+      "summary": "Mandarin \u00b7 female"
+    },
+    "zf_xiaoni": {
+      "gender": "female",
+      "language": "Mandarin",
+      "summary": "Mandarin \u00b7 female"
+    },
+    "zf_xiaoxiao": {
+      "gender": "female",
+      "language": "Mandarin",
+      "summary": "Mandarin \u00b7 female"
+    },
+    "zf_xiaoyi": {
+      "gender": "female",
+      "language": "Mandarin",
+      "summary": "Mandarin \u00b7 female"
+    },
+    "zm_yunjian": {
+      "gender": "male",
+      "language": "Mandarin",
+      "summary": "Mandarin \u00b7 male"
+    },
+    "zm_yunxi": {
+      "gender": "male",
+      "language": "Mandarin",
+      "summary": "Mandarin \u00b7 male"
+    },
+    "zm_yunxia": {
+      "gender": "male",
+      "language": "Mandarin",
+      "summary": "Mandarin \u00b7 male"
+    },
+    "zm_yunyang": {
+      "gender": "male",
+      "language": "Mandarin",
+      "summary": "Mandarin \u00b7 male"
+    }
+  }
+}

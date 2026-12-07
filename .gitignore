@@ -1,0 +1,11 @@
+# per-engine environments and downloaded weights (rebuilt by the Models panel / install.sh)
+engines/*/.venv/
+engines/*/models/
+engines/*/install.log
+engines/*/.installing
+__pycache__/
+# your personal data
+output/
+voices/
+presets/
+.DS_Store

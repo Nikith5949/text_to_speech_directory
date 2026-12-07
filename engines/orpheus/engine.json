@@ -1,0 +1,138 @@
+{
+  "id": "orpheus",
+  "label": "Orpheus 3B",
+  "tagline": "Expressive LLM-based TTS \u00b7 inline emotes like <laugh> <sigh> \u00b7 slow on CPU",
+  "python": ".venv/bin/python",
+  "worker": "worker.py",
+  "license": "Apache-2.0",
+  "links": {
+    "repo": "https://github.com/canopyai/Orpheus-TTS",
+    "model": "https://huggingface.co/isaiahbjork/orpheus-3b-0.1-ft-Q4_K_M-GGUF"
+  },
+  "features": {
+    "preset": true,
+    "design": false,
+    "clone": false,
+    "normalize": false
+  },
+  "options": {
+    "temperature": {
+      "type": "range",
+      "label": "Expressiveness (temperature)",
+      "min": 0.3,
+      "max": 1.2,
+      "step": 0.05,
+      "default": 0.6,
+      "hint": "Higher = more varied delivery, lower = steadier"
+    },
+    "top_p": {
+      "type": "range",
+      "label": "Top-p",
+      "min": 0.5,
+      "max": 1.0,
+      "step": 0.05,
+      "default": 0.9
+    },
+    "repetition_penalty": {
+      "type": "range",
+      "label": "Repetition penalty",
+      "min": 1.0,
+      "max": 1.5,
+      "step": 0.05,
+      "default": 1.1,
+      "hint": "Must stay \u2265 1.1 for stable output; higher speaks faster"
+    }
+  },
+  "voices": [
+    "tara",
+    "leah",
+    "jess",
+    "mia",
+    "zoe",
+    "leo",
+    "dan",
+    "zac"
+  ],
+  "default_voice": "tara",
+  "voice_info": {
+    "tara": {
+      "gender": "female",
+      "language": "English",
+      "summary": "English \u00b7 female"
+    },
+    "leah": {
+      "gender": "female",
+      "language": "English",
+      "summary": "English \u00b7 female"
+    },
+    "jess": {
+      "gender": "female",
+      "language": "English",
+      "summary": "English \u00b7 female"
+    },
+    "mia": {
+      "gender": "female",
+      "language": "English",
+      "summary": "English \u00b7 female"
+    },
+    "zoe": {
+      "gender": "female",
+      "language": "English",
+      "summary": "English \u00b7 female"
+    },
+    "leo": {
+      "gender": "male",
+      "language": "English",
+      "summary": "English \u00b7 male"
+    },
+    "dan": {
+      "gender": "male",
+      "language": "English",
+      "summary": "English \u00b7 male"
+    },
+    "zac": {
+      "gender": "male",
+      "language": "English",
+      "summary": "English \u00b7 male"
+    }
+  },
+  "emotes": [
+    {
+      "tag": "<laugh>",
+      "label": "Laugh"
+    },
+    {
+      "tag": "<chuckle>",
+      "label": "Chuckle"
+    },
+    {
+      "tag": "<giggle>",
+      "label": "Giggle"
+    },
+    {
+      "tag": "<sigh>",
+      "label": "Sigh"
+    },
+    {
+      "tag": "<gasp>",
+      "label": "Gasp"
+    },
+    {
+      "tag": "<cough>",
+      "label": "Cough"
+    },
+    {
+      "tag": "<sniffle>",
+      "label": "Sniffle"
+    },
+    {
+      "tag": "<groan>",
+      "label": "Groan"
+    },
+    {
+      "tag": "<yawn>",
+      "label": "Yawn"
+    }
+  ],
+  "emote_hint": "Put a tag where it should happen, e.g. \u201cThat's hilarious <laugh> I can't believe it.\u201d"
+}

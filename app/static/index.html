@@ -1,0 +1,618 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>All TTS</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f6f6f8;--panel:#fff;--panel2:#f1f1f4;--line:#e4e4ea;--text:#17171c;--muted:#6b6b78;
+  --accent:#6d5efc;--accent2:#a78bfa;--accent-soft:#6d5efc14;--danger:#e5484d;--ok:#30a46c;
+  --shadow:0 1px 2px #0000000a,0 8px 24px #0000000d;--r:16px;
+}
+@media (prefers-color-scheme:dark){:root{
+  --bg:#0e0e12;--panel:#17171d;--panel2:#1f1f27;--line:#2a2a34;--text:#ececf1;--muted:#8d8d9b;
+  --accent:#8b7dff;--accent2:#c4b5fd;--accent-soft:#8b7dff1f;--shadow:0 1px 2px #0006,0 8px 30px #0005;
+}}
+*{box-sizing:border-box}
+body{margin:0;font-family:Inter,system-ui,sans-serif;background:var(--bg);color:var(--text);-webkit-font-smoothing:antialiased}
+button,input,select,textarea{font:inherit;color:inherit}
+.wrap{max-width:1180px;margin:0 auto;padding:28px 20px 60px}
+header{display:flex;align-items:center;gap:14px;margin-bottom:24px}
+.logo{width:38px;height:38px;border-radius:11px;background:linear-gradient(135deg,var(--accent),var(--accent2));display:grid;place-items:center;color:#fff;box-shadow:0 6px 18px #6d5efc55}
+h1{font-size:20px;margin:0;letter-spacing:-.02em}
+.sub{color:var(--muted);font-size:13px}
+.grid{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:20px}
+@media (max-width:900px){.grid{grid-template-columns:1fr}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);padding:20px}
+.label{font-size:12px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin:0 0 8px}
+.row{display:flex;gap:12px;flex-wrap:wrap}
+.field{flex:1;min-width:150px;margin-bottom:16px}
+select,input[type=text],textarea{width:100%;background:var(--panel2);border:1px solid var(--line);border-radius:11px;padding:10px 12px;outline:none;transition:border-color .2s,box-shadow .2s}
+select:focus,input:focus,textarea:focus{border-color:var(--accent);box-shadow:0 0 0 4px var(--accent-soft)}
+select{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' fill='none' stroke='%23888' stroke-width='2'%3E%3Cpath d='M2 4l4 4 4-4'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center;padding-right:32px}
+textarea{min-height:170px;resize:vertical;line-height:1.55}
+.engine-meta{font-size:12.5px;color:var(--muted);margin:-6px 0 16px;display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.engine-meta a{color:var(--accent);text-decoration:none}
+.pill{font-size:11px;padding:3px 8px;border-radius:99px;background:var(--panel2);border:1px solid var(--line)}
+.pill.on{color:var(--ok)}
+.snap{display:flex;gap:8px;align-items:center;margin-bottom:16px;padding:10px;border:1px solid var(--line);border-radius:12px;background:var(--panel2)}
+.snap select{flex:1;background-color:var(--panel)}
+.snap .btn{padding:8px 12px;font-size:13px;white-space:nowrap;background:var(--panel)}
+.snap .icon,#savedWrap .icon{width:34px;height:34px;flex:none}
+.snap-lbl{font-size:12px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;white-space:nowrap}
+.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);background:var(--text);color:var(--bg);padding:10px 16px;border-radius:11px;font-size:13.5px;opacity:0;transition:.3s;pointer-events:none;z-index:9}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.vinfo{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;align-items:center}
+.vinfo .pill{background:var(--panel)}
+.vinfo .sum{font-size:12.5px;color:var(--muted);width:100%;margin-top:2px}
+.clear-all{border:0;background:none;color:var(--muted);font-size:12px;cursor:pointer;padding:4px 8px;border-radius:7px}
+.clear-all:hover{color:var(--danger);background:var(--panel2)}
+.modal-bg{position:fixed;inset:0;background:#0007;backdrop-filter:blur(3px);display:none;place-items:center;z-index:20;padding:16px}
+.modal-bg.show{display:grid;animation:fade .2s ease}
+.modal{background:var(--panel);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);padding:20px;width:min(420px,100%)}
+.modal h3{margin:0 0 6px;font-size:16px}
+.modal p{margin:0 0 14px;color:var(--muted);font-size:13.5px;line-height:1.5;white-space:pre-line}
+.modal input{margin-bottom:14px}
+.modal .acts{display:flex;justify-content:flex-end;gap:8px}
+.modal .ok{border:0;border-radius:11px;padding:9px 16px;font-weight:600;color:#fff;background:var(--accent);cursor:pointer}
+.modal .ok.danger{background:var(--danger)}
+.emote-bar{display:none;margin:-6px 0 14px}
+.emote-bar.show{display:block}
+.emote-toggle{border:1px dashed var(--line);background:none;border-radius:99px;padding:5px 12px;font-size:12.5px;cursor:pointer;color:var(--muted);transition:.2s}
+.emote-toggle:hover,.emote-toggle.open{border-color:var(--accent);color:var(--accent)}
+.emotes{display:none;flex-wrap:wrap;gap:6px;margin-top:10px;animation:fade .25s ease}
+.emotes.show{display:flex}
+.emote{border:1px solid var(--line);background:var(--panel2);border-radius:99px;padding:5px 11px;font-size:12.5px;cursor:pointer;transition:.15s}
+.emote:hover{border-color:var(--accent);background:var(--accent-soft);transform:translateY(-1px)}
+.emote code{color:var(--muted);font-size:11px;margin-left:4px}
+.tabs{display:flex;background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:4px;margin-bottom:16px;position:relative}
+.tab{flex:1;border:0;background:none;padding:9px;border-radius:9px;cursor:pointer;font-weight:500;color:var(--muted);position:relative;z-index:1;transition:color .25s}
+.tab.active{color:var(--text)}
+.tab-ind{position:absolute;top:4px;bottom:4px;border-radius:9px;background:var(--panel);box-shadow:var(--shadow);transition:left .3s cubic-bezier(.3,.8,.3,1),width .3s cubic-bezier(.3,.8,.3,1)}
+.pane{display:none;animation:fade .3s ease}
+.pane.show{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+.slider{display:flex;align-items:center;gap:10px}
+.slider input{flex:1;accent-color:var(--accent)}
+.slider output{width:38px;text-align:right;font-variant-numeric:tabular-nums;font-size:13px;color:var(--muted)}
+.drop{border:1.5px dashed var(--line);border-radius:12px;padding:18px;text-align:center;color:var(--muted);font-size:13.5px;cursor:pointer;transition:.2s}
+.drop.over,.drop:hover{border-color:var(--accent);background:var(--accent-soft);color:var(--text)}
+.drop b{color:var(--accent)}
+.or{display:flex;align-items:center;gap:10px;color:var(--muted);font-size:12px;margin:12px 0}
+.or:before,.or:after{content:"";flex:1;height:1px;background:var(--line)}
+.btn{border:1px solid var(--line);background:var(--panel2);border-radius:11px;padding:9px 14px;cursor:pointer;font-weight:500;display:inline-flex;align-items:center;gap:8px;transition:.2s}
+.btn:hover{border-color:var(--accent)}
+.btn.rec{color:var(--danger)}
+.btn.rec .dot{width:9px;height:9px;border-radius:50%;background:var(--danger);animation:pulse 1s infinite}
+@keyframes pulse{50%{opacity:.3}}
+.ref-chip{display:none;align-items:center;gap:10px;margin-top:12px;padding:10px 12px;border-radius:11px;background:var(--accent-soft);font-size:13px}
+.ref-chip.show{display:flex}
+.ref-chip audio{height:30px;flex:1}
+.ref-chip button{border:0;background:none;cursor:pointer;color:var(--muted);font-size:16px}
+.check{display:flex;align-items:center;gap:8px;font-size:13.5px;color:var(--muted);cursor:pointer;user-select:none}
+.check input{accent-color:var(--accent);width:16px;height:16px}
+.foot{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:6px;flex-wrap:wrap}
+.count{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+.go{border:0;border-radius:12px;padding:12px 22px;font-weight:600;color:#fff;cursor:pointer;background:linear-gradient(135deg,var(--accent),#8f6bff);box-shadow:0 6px 20px #6d5efc55;display:inline-flex;align-items:center;gap:10px;transition:transform .15s,box-shadow .2s,opacity .2s}
+.go:hover{transform:translateY(-1px);box-shadow:0 10px 26px #6d5efc66}
+.go:disabled{opacity:.6;cursor:wait;transform:none}
+.spin{width:16px;height:16px;border:2px solid #fff6;border-top-color:#fff;border-radius:50%;animation:sp .7s linear infinite;display:none}
+.go:disabled .spin{display:inline-block}
+@keyframes sp{to{transform:rotate(360deg)}}
+.status{font-size:13px;color:var(--muted);margin-top:12px;min-height:18px}
+.status.err{color:var(--danger)}
+.hist-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+.hist{display:flex;flex-direction:column;gap:10px;max-height:calc(100vh - 170px);overflow:auto;padding-right:2px}
+.item{border:1px solid var(--line);border-radius:13px;padding:12px;background:var(--panel2);animation:fade .35s ease}
+.item.new{border-color:var(--accent);box-shadow:0 0 0 4px var(--accent-soft)}
+.item-top{display:flex;align-items:center;gap:10px}
+.play{width:36px;height:36px;flex:none;border-radius:50%;border:0;background:var(--accent);color:#fff;cursor:pointer;display:grid;place-items:center}
+.wave{flex:1;height:36px;cursor:pointer}
+.time{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums;width:38px;text-align:right}
+.item-text{font-size:13px;margin:8px 0 6px;line-height:1.45;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.item-meta{display:flex;align-items:center;gap:6px;white-space:nowrap;min-width:0;font-size:11.5px;color:var(--muted)}
+.item-meta .sp{flex:1}
+.item-meta>span{overflow:hidden;text-overflow:ellipsis;min-width:0}
+.item-meta .pill{flex:none}
+.item-meta .icon{flex:none}
+.icon{border:0;background:none;color:var(--muted);cursor:pointer;padding:4px;border-radius:7px;display:grid;place-items:center}
+.icon:hover{color:var(--text);background:var(--panel)}
+.icon.del:hover{color:var(--danger)}
+.empty{color:var(--muted);font-size:13.5px;text-align:center;padding:40px 10px}
+.hint{font-size:12px;color:var(--muted);margin-top:6px}
+.mgr-btn{margin-left:auto;border:1px solid var(--line);background:var(--panel);color:var(--text);border-radius:11px;padding:9px 14px;font:inherit;font-size:13.5px;font-weight:600;cursor:pointer;display:inline-flex;gap:8px;align-items:center}
+.mgr-btn:hover{border-color:var(--accent)}
+.mgr-bg{position:fixed;inset:0;background:#0007;display:none;place-items:center;z-index:40;padding:16px}
+.mgr-bg.show{display:grid}
+.mgr{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);width:min(640px,100%);max-height:86vh;overflow:auto;padding:20px}
+.mgr h3{margin:0 0 4px;font-size:17px}
+.mgr .row{border:1px solid var(--line);border-radius:13px;padding:12px 14px;margin-top:10px;background:var(--panel2)}
+.mgr .rt{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.mgr .nm{font-weight:600}
+.mgr .tg{font-size:12.5px;color:var(--muted);margin-top:3px}
+.mgr .acts2{margin-left:auto;display:flex;gap:8px}
+.mgr .b{border:1px solid var(--line);background:var(--panel);color:var(--text);border-radius:9px;padding:6px 12px;font:inherit;font-size:13px;cursor:pointer}
+.mgr .b.pri{background:var(--accent);border-color:var(--accent);color:#fff}
+.mgr .b.del:hover{border-color:var(--danger);color:var(--danger)}
+.mgr .b:disabled{opacity:.55;cursor:wait}
+.mgr pre{margin:10px 0 0;max-height:160px;overflow:auto;font-size:11px;background:var(--bg);border-radius:9px;padding:8px;white-space:pre-wrap;word-break:break-all;color:var(--muted)}
+.st{font-size:11.5px;padding:2px 8px;border-radius:99px;background:var(--bg);color:var(--muted)}
+.st.ok{color:var(--ok)}.st.run{color:var(--accent)}.st.bad{color:var(--danger)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="logo"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 10v4M8 6v12M12 3v18M16 7v10M20 10v4"/></svg></div>
+    <div><h1>All TTS</h1><div class="sub">Local text-to-speech playground</div></div>
+    <button class="mgr-btn" id="openMgr">⚙︎ Models</button>
+  </header>
+
+  <div class="grid">
+    <section class="card">
+      <div class="row">
+        <div class="field"><p class="label">Model</p><select id="engine"></select></div>
+        <div class="field" id="optFields" style="display:contents"></div>
+      </div>
+      <div class="engine-meta" id="engineMeta"></div>
+
+      <div class="snap">
+        <span class="snap-lbl">Snapshot</span>
+        <select id="snapSel"><option value="">— none saved —</option></select>
+        <button class="btn" id="snapSave" title="Save current settings as a snapshot">Save</button>
+        <button class="icon" id="snapRen" title="Rename selected snapshot"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20h4L19 9l-4-4L4 16zM13.5 6.5l4 4"/></svg></button>
+        <button class="icon del" id="snapDel" title="Delete selected snapshot"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h16M9 7V4h6v3m-8 0l1 13h8l1-13"/></svg></button>
+      </div>
+
+      <div class="tabs" id="tabs"><div class="tab-ind" id="tabInd"></div></div>
+
+      <div class="pane" data-pane="preset">
+        <div class="field"><p class="label">Voice</p><select id="voice"></select><div class="vinfo" id="vinfo"></div></div>
+      </div>
+
+      <div class="pane" data-pane="design">
+        <div class="field"><p class="label">Describe the voice</p>
+          <input type="text" id="dDesc" placeholder="e.g. A wise old wizard telling a story"></div>
+        <div class="row">
+          <div class="field"><p class="label">Gender</p><select id="dGender"><option value="">Any</option><option>female</option><option>male</option></select></div>
+          <div class="field"><p class="label">Emotion</p><select id="dEmotion"><option value="">Neutral</option></select></div>
+        </div>
+        <div class="row" id="dSliders"></div>
+        <div class="field"><p class="label">Save voice as (optional)</p><input type="text" id="dName" placeholder="wizard"></div>
+        <div class="hint">Designed voices are saved and appear under Clone → saved voices.</div>
+      </div>
+
+      <div class="pane" data-pane="clone">
+        <div class="field" id="savedWrap"><p class="label">Saved voices</p>
+          <div style="display:flex;gap:6px;align-items:center"><select id="savedVoice"></select>
+          <button class="icon" id="voiceRen" title="Rename saved voice"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20h4L19 9l-4-4L4 16zM13.5 6.5l4 4"/></svg></button>
+          <button class="icon del" id="voiceDel" title="Delete saved voice"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h16M9 7V4h6v3m-8 0l1 13h8l1-13"/></svg></button></div></div>
+        <div class="drop" id="drop"><b>Drop an audio file</b> or click to browse<br><span style="font-size:12px" id="cloneHint"></span></div>
+        <input type="file" id="file" accept="audio/*" hidden>
+        <div class="or">or</div>
+        <button class="btn" id="recBtn"><span class="dot" style="display:none"></span><span id="recLbl">🎙 Record from mic</span></button>
+        <div class="ref-chip" id="refChip"><span id="refName"></span><audio id="refAudio" controls></audio><button id="refClear" title="Remove">✕</button></div>
+        <div class="field" style="margin-top:14px"><p class="label">Save reference as</p><input type="text" id="cName" placeholder="my-voice"></div>
+      </div>
+
+      <div id="optSliders"></div>
+
+      <div class="field"><p class="label">Text</p>
+        <textarea id="text" placeholder="Type something to speak…">Hello! This is a quick test of local text to speech. It runs entirely on this computer.</textarea></div>
+      <div class="emote-bar" id="emoteBar">
+        <button class="emote-toggle" id="emoteToggle">😄 Emotes</button>
+        <div class="emotes" id="emotes"></div>
+        <div class="hint" id="emoteHint" style="display:none"></div>
+      </div>
+      <div class="foot">
+        <label class="check" id="normWrap"><input type="checkbox" id="normalize"> Normalize numbers & symbols</label>
+        <span class="count" id="count"></span>
+        <button class="go" id="go"><span class="spin"></span><span id="goLbl">Generate</span></button>
+      </div>
+      <div class="status" id="status"></div>
+    </section>
+
+    <section class="card">
+      <div class="hist-head"><p class="label" style="margin:0">History · output/</p><span style="display:flex;align-items:center;gap:8px"><span class="count" id="histCount"></span><button class="clear-all" id="clearAll">Clear all</button></span></div>
+      <div class="hist" id="hist"></div>
+    </section>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+<div class="mgr-bg" id="mgrBg"><div class="mgr"><div style="display:flex;align-items:center"><div><h3>Models</h3>
+  <div class="tg">Install or remove engines. Removing deletes the engine's Python env and downloaded weights; your clips, saved voices and snapshots stay.</div></div>
+  <button class="b" id="closeMgr" style="margin-left:auto;align-self:flex-start">Close</button></div><div id="mgrList"></div></div></div>
+<div class="modal-bg" id="modal"><div class="modal"><h3 id="mTitle"></h3><p id="mMsg"></p>
+  <input type="text" id="mInput"><div class="acts"><button class="btn" id="mCancel">Cancel</button><button class="ok" id="mOk">OK</button></div></div></div>
+
+<script>
+// In-page dialog (native confirm/prompt get blocked in some embedded browsers).
+// ask({title, message, input, ok, danger}) -> Promise: input text / true, or null if cancelled.
+function ask({title = '', message = '', input = null, ok = 'OK', danger = false} = {}) {
+  return new Promise(res => {
+    const m = document.getElementById('modal'), inp = document.getElementById('mInput'), okb = document.getElementById('mOk');
+    document.getElementById('mTitle').textContent = title; document.getElementById('mMsg').textContent = message;
+    document.getElementById('mMsg').style.display = message ? '' : 'none';
+    inp.style.display = input === null ? 'none' : ''; inp.value = input ?? '';
+    okb.textContent = ok; okb.classList.toggle('danger', danger); m.classList.add('show');
+    setTimeout(() => (input === null ? okb : inp).focus(), 30); if (input !== null) inp.select();
+    const done = v => { m.classList.remove('show'); okb.onclick = cancel.onclick = inp.onkeydown = m.onclick = document.onkeydown = null; res(v) };
+    const cancel = document.getElementById('mCancel');
+    okb.onclick = () => done(input === null ? true : inp.value);
+    cancel.onclick = () => done(null);
+    m.onclick = e => { if (e.target === m) done(null) };
+    document.onkeydown = e => { if (e.key === 'Escape') done(null); if (e.key === 'Enter' && input === null) done(true) };
+    inp.onkeydown = e => { if (e.key === 'Enter') done(inp.value) };
+  });
+}
+const $ = s => document.querySelector(s);
+let engines = [], eng = null, mode = 'preset', refBlob = null, refName = '', current = null;
+const MODES = {preset:'Preset voice', design:'Design voice', clone:'Clone voice'};
+
+async function api(url, opts) {
+  const r = await fetch(url, opts);
+  if (!r.ok) { let m = r.statusText; try { m = (await r.json()).detail || m } catch {} throw new Error(m) }
+  return r.json();
+}
+
+// ---- Models manager ----
+const openLogs = new Set(); let mgrTimer = null;
+async function renderMgr() {
+  const list = await api('/api/engines');
+  const logs = {};
+  await Promise.all(list.filter(e => e.job === 'running' || openLogs.has(e.id)).map(async e => logs[e.id] = (await api(`/api/engines/${e.id}/install`)).log));
+  $('#mgrList').innerHTML = list.map(e => {
+    const run = e.job === 'running';
+    const st = run ? '<span class="st run">installing…</span>' : e.installed ? `<span class="st ok">installed · ${e.size_mb >= 1000 ? (e.size_mb/1000).toFixed(1)+' GB' : e.size_mb+' MB'}</span>`
+      : e.job === 'failed' ? '<span class="st bad">install failed</span>' : '<span class="st">not installed</span>';
+    const btns = run ? '' : (e.installed ? `<button class="b" data-reinstall="${e.id}">Reinstall</button><button class="b del" data-remove="${e.id}">Remove</button>`
+      : `<button class="b pri" data-install="${e.id}">Install</button>${e.size_mb ? `<button class="b del" data-remove="${e.id}">Delete files</button>` : ''}`);
+    return `<div class="row"><div class="rt"><span class="nm">${e.label}</span>${st}<div class="acts2">${btns}<button class="b" data-log="${e.id}">${openLogs.has(e.id)||run?'Hide log':'Log'}</button></div></div>
+      <div class="tg">${e.tagline || ''}</div>${(run || openLogs.has(e.id)) ? `<pre>${(logs[e.id] || 'no log yet').replace(/[<&]/g, c => c === '<' ? '&lt;' : '&amp;')}</pre>` : ''}</div>`;
+  }).join('');
+  $('#mgrList').querySelectorAll('pre').forEach(p => p.scrollTop = p.scrollHeight);
+  const busy = list.some(e => e.job === 'running');
+  clearTimeout(mgrTimer);
+  if (busy && $('#mgrBg').classList.contains('show')) mgrTimer = setTimeout(renderMgr, 1500);
+  if (!busy && renderMgr._busy) loadEngines(eng?.id);  // an install just finished: refresh the model dropdown
+  renderMgr._busy = busy;
+}
+$('#openMgr').onclick = () => { $('#mgrBg').classList.add('show'); renderMgr() };
+$('#closeMgr').onclick = () => { $('#mgrBg').classList.remove('show'); clearTimeout(mgrTimer); loadEngines(eng?.id) };
+$('#mgrList').onclick = async ev => {
+  const b = ev.target.closest('button'); if (!b) return;
+  const d = b.dataset;
+  try {
+    if (d.log) { openLogs.has(d.log) ? openLogs.delete(d.log) : openLogs.add(d.log); return renderMgr() }
+    const id = d.install || d.reinstall || d.remove;
+    const label = engines.find(e => e.id === id)?.label || id;
+    if (d.reinstall && !await ask({title: `Reinstall ${label}?`, message: 'Rebuilds its Python environment. Downloaded weights are kept.', ok: 'Reinstall'})) return;
+    if (d.remove) {
+      if (!await ask({title: `Remove ${label}?`, message: 'Deletes its Python environment and downloaded model weights (you can reinstall later). Your clips, saved voices and snapshots are kept.', ok: 'Remove', danger: true})) return;
+      b.disabled = true;
+      const r = await api(`/api/engines/${id}`, {method: 'DELETE'});
+      toast(`${label} removed · freed ${r.freed_mb >= 1000 ? (r.freed_mb/1000).toFixed(1)+' GB' : r.freed_mb+' MB'}`);
+    } else {
+      b.disabled = true;
+      await api(`/api/engines/${id}/install`, {method: 'POST'});
+      toast(`Installing ${label}… this can take a few minutes`);
+    }
+    renderMgr._busy = true; renderMgr();
+  } catch (e) { toast(e.message); renderMgr() }
+};
+
+async function loadEngines(keep) {
+  engines = await api('/api/engines');
+  const sel = $('#engine');
+  sel.innerHTML = engines.map(e => `<option value="${e.id}" ${e.installed?'':'disabled'}>${e.label}${e.installed?'':' (not installed)'}</option>`).join('');
+  const ok = id => engines.find(e => e.id === id && e.installed);
+  sel.value = [keep, localStorage.getItem('engine')].find(ok) || engines.find(e => e.installed)?.id || '';
+  pickEngine();
+}
+
+function renderMeta() {
+  const L = eng.links || {};
+  $('#engineMeta').innerHTML = `<span>${eng.tagline || ''}</span>
+    ${L.repo ? `<a href="${L.repo}" target="_blank">repo</a>` : ''}${L.model ? `<a href="${L.model}" target="_blank">weights</a>` : ''}
+    <span class="pill ${eng.loaded?'on':''}">${eng.loaded ? '● warm' : '○ loads on first run'}</span>`;
+}
+function renderSaved(select) {
+  const keep = select ?? $('#savedVoice').value;
+  $('#savedVoice').innerHTML = '<option value="">— upload or record new —</option>' + eng.saved_voices.map(v => `<option>${v}</option>`).join('');
+  if (eng.saved_voices.includes(keep)) $('#savedVoice').value = keep;
+  $('#savedWrap').style.display = eng.saved_voices.length ? '' : 'none';
+  if (typeof voiceBtns === 'function') voiceBtns();
+}
+// After a generation: refresh only the warm badge + saved voices, never the user's form settings.
+async function refreshEngine(select) {
+  engines = await api('/api/engines');
+  eng = engines.find(e => e.id === eng.id) || eng;
+  renderMeta(); renderSaved(select);
+}
+
+function pickEngine() {
+  eng = engines.find(e => e.id === $('#engine').value); if (!eng) return;
+  try { localStorage.setItem('engine', eng.id) } catch {}
+  renderMeta();
+  // engine-specific options
+  // engine options: dropdowns go beside the model picker, sliders go in the Settings row
+  const ents = Object.entries(eng.options || {});
+  $('#optFields').innerHTML = ents.filter(([, o]) => o.type !== 'range').map(([k, o]) =>
+    `<div class="field"><p class="label">${o.label}</p><select data-opt="${k}">${(o.choices === 'voices' ? ['none', ...eng.voices] : o.choices).map(c => `<option ${c===o.default?'selected':''}>${c}</option>`).join('')}</select></div>`).join('');
+  const rng = ents.filter(([, o]) => o.type === 'range');
+  $('#optSliders').innerHTML = rng.length ? '<p class="label">Settings</p><div class="row">' + rng.map(([k, o]) =>
+    `<div class="field"><p class="label" style="text-transform:none;letter-spacing:0">${o.label}</p><div class="slider"><input type="range" data-opt="${k}" min="${o.min}" max="${o.max}" step="${o.step}" value="${o.default}" oninput="this.nextElementSibling.value=this.value"><output>${o.default}</output></div>${o.hint ? `<div class="hint">${o.hint}</div>` : ''}</div>`).join('') + '</div>' : '';
+  // tabs
+  const modes = Object.keys(MODES).filter(m => eng.features[m]);
+  $('#tabs').innerHTML = '<div class="tab-ind" id="tabInd"></div>' + modes.map(m => `<button class="tab" data-m="${m}">${MODES[m]}</button>`).join('');
+  $('#tabs').querySelectorAll('.tab').forEach(t => t.onclick = () => setMode(t.dataset.m));
+  // preset voices
+  const VI = eng.voice_info || {};
+  $('#voice').innerHTML = (eng.voices || []).map(v => { const i = VI[v];
+    return `<option value="${v}">${v.replace(/_/g,' ')}${i ? ` — ${[i.language, i.gender, i.pitch_hz && i.pitch_hz + ' Hz'].filter(Boolean).join(', ')}` : ''}</option>` }).join('');
+  $('#voice').value = eng.default_voice || '';
+  showVoiceInfo();
+  // design
+  const d = eng.design || {};
+  $('#dEmotion').innerHTML = '<option value="">Neutral</option>' + (d.emotions || []).map(e => `<option>${e}</option>`).join('');
+  $('#dSliders').innerHTML = ['speed','pitch','emotion_strength','gender_strength'].filter(k => d[k]).map(k => {
+    const [mn, mx, df] = d[k];
+    return `<div class="field"><p class="label">${k.replace('_',' ')}</p><div class="slider"><input type="range" data-d="${k}" min="${mn}" max="${mx}" step="0.1" value="${df}" oninput="this.nextElementSibling.value=this.value"><output>${df}</output></div></div>`;
+  }).join('');
+  // clone
+  $('#cloneHint').textContent = eng.clone_hint || '';
+  renderSaved();
+  $('#normWrap').style.display = eng.features.normalize ? '' : 'none';
+  // emote picker: only for engines whose manifest lists inline emotes
+  const em = eng.emotes || [];
+  $('#emoteBar').classList.toggle('show', em.length > 0);
+  $('#emotes').innerHTML = em.map(e => `<button class="emote" data-tag="${e.tag.replace(/"/g,'&quot;')}">${e.label}<code>${e.tag.replace(/</g,'&lt;')}</code></button>`).join('');
+  $('#emotes').querySelectorAll('.emote').forEach(b => b.onclick = () => insertTag(b.dataset.tag));
+  $('#emoteHint').textContent = eng.emote_hint || '';
+  setMode(modes.includes(mode) ? mode : modes[0]);
+  loadSnaps();
+}
+
+function setMode(m) {
+  mode = m;
+  document.querySelectorAll('.pane').forEach(p => p.classList.toggle('show', p.dataset.pane === m));
+  const tabs = [...document.querySelectorAll('.tab')];
+  tabs.forEach(t => t.classList.toggle('active', t.dataset.m === m));
+  const a = tabs.find(t => t.dataset.m === m), ind = $('#tabInd');
+  if (a) { ind.style.left = a.offsetLeft + 'px'; ind.style.width = a.offsetWidth + 'px' }
+  ind.style.display = tabs.length > 1 ? '' : 'none';
+}
+window.addEventListener('resize', () => setMode(mode));
+
+// ---------- clone reference: upload / drag / record ----------
+function setRef(blob, name) {
+  refBlob = blob; refName = name;
+  if (blob) {
+    $('#refAudio').src = URL.createObjectURL(blob); $('#refName').textContent = name;
+    if (!$('#cName').value) $('#cName').value = name.replace(/\.[^.]+$/, '');
+    $('#savedVoice').value = '';
+  }
+  $('#refChip').classList.toggle('show', !!blob);
+}
+$('#refClear').onclick = () => setRef(null, '');
+$('#drop').onclick = () => $('#file').click();
+$('#file').onchange = e => e.target.files[0] && setRef(e.target.files[0], e.target.files[0].name);
+['dragenter','dragover'].forEach(ev => $('#drop').addEventListener(ev, e => { e.preventDefault(); $('#drop').classList.add('over') }));
+['dragleave','drop'].forEach(ev => $('#drop').addEventListener(ev, e => { e.preventDefault(); $('#drop').classList.remove('over') }));
+$('#drop').addEventListener('drop', e => { const f = e.dataTransfer.files[0]; f && setRef(f, f.name) });
+$('#savedVoice').onchange = () => { if ($('#savedVoice').value) setRef(null, '') };
+
+let rec = null, chunks = [];
+$('#recBtn').onclick = async () => {
+  if (rec) { rec.stop(); return }
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia({audio: true});
+    rec = new MediaRecorder(stream); chunks = [];
+    rec.ondataavailable = e => chunks.push(e.data);
+    rec.onstop = async () => {
+      stream.getTracks().forEach(t => t.stop());
+      const wav = await toWav(new Blob(chunks));
+      setRef(wav, 'recording.wav'); rec = null; recUI(false);
+    };
+    rec.start(); recUI(true);
+  } catch (e) { status('Microphone unavailable: ' + e.message, true) }
+};
+function recUI(on) { $('#recBtn').classList.toggle('rec', on); $('#recBtn .dot').style.display = on ? '' : 'none'; $('#recLbl').textContent = on ? 'Stop recording' : '🎙 Record from mic' }
+async function toWav(blob) { // decode browser recording → 24 kHz mono 16-bit WAV
+  const ctx = new AudioContext(); const buf = await ctx.decodeAudioData(await blob.arrayBuffer()); ctx.close();
+  const sr = 24000, off = new OfflineAudioContext(1, Math.ceil(buf.duration * sr), sr);
+  const src = off.createBufferSource(); src.buffer = buf; src.connect(off.destination); src.start();
+  const d = (await off.startRendering()).getChannelData(0), v = new DataView(new ArrayBuffer(44 + d.length * 2));
+  const w = (o, s) => [...s].forEach((c, i) => v.setUint8(o + i, c.charCodeAt(0)));
+  w(0,'RIFF'); v.setUint32(4, 36 + d.length*2, true); w(8,'WAVEfmt '); v.setUint32(16,16,true); v.setUint16(20,1,true); v.setUint16(22,1,true);
+  v.setUint32(24,sr,true); v.setUint32(28,sr*2,true); v.setUint16(32,2,true); v.setUint16(34,16,true); w(36,'data'); v.setUint32(40,d.length*2,true);
+  d.forEach((x, i) => v.setInt16(44 + i*2, Math.max(-1, Math.min(1, x)) * 0x7fff, true));
+  return new Blob([v], {type: 'audio/wav'});
+}
+
+// ---------- generate ----------
+const count = () => { const t = $('#text').value; $('#count').textContent = `${t.length} chars · ${t.trim() ? t.trim().split(/\s+/).length : 0} words` };
+$('#text').oninput = count; count();
+function status(msg, err) { $('#status').textContent = msg; $('#status').classList.toggle('err', !!err) }
+
+$('#go').onclick = generate;
+$('#text').addEventListener('keydown', e => { if ((e.metaKey || e.ctrlKey) && e.key === 'Enter') generate() });
+async function generate() {
+  const fd = new FormData(), opts = {};
+  document.querySelectorAll('[data-opt]').forEach(s => opts[s.dataset.opt] = s.value);
+  fd.append('engine', eng.id); fd.append('text', $('#text').value); fd.append('mode', mode);
+  fd.append('options', JSON.stringify(opts)); fd.append('normalize', $('#normalize').checked);
+  if (mode === 'preset') fd.append('voice', $('#voice').value);
+  if (mode === 'design') {
+    const d = {description: $('#dDesc').value.trim(), gender: $('#dGender').value, emotion: $('#dEmotion').value};
+    document.querySelectorAll('[data-d]').forEach(s => d[s.dataset.d] = parseFloat(s.value));
+    if (!d.emotion) delete d.emotion_strength; if (!d.gender) delete d.gender_strength;
+    fd.append('design', JSON.stringify(d)); fd.append('save_as', $('#dName').value);
+  }
+  if (mode === 'clone') {
+    if (refBlob) fd.append('ref_audio', refBlob, refName); else fd.append('saved_voice', $('#savedVoice').value);
+    fd.append('save_as', $('#cName').value);
+  }
+  $('#go').disabled = true; $('#goLbl').textContent = eng.loaded ? 'Generating…' : 'Loading model…';
+  status(eng.loaded ? '' : 'First run loads the model — this can take a moment.');
+  const t0 = performance.now();
+  try {
+    const it = await api('/api/generate', {method: 'POST', body: fd});
+    status(`Done in ${((performance.now() - t0) / 1000).toFixed(1)}s → output/${it.id}`);
+    const keepRef = mode === 'clone' && refBlob; setRef(null, '');
+    await refreshEngine(keepRef ? $('#cName').value.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'') : undefined);
+    await loadHistory(it.id, true);
+  } catch (e) { status(e.message, true) }
+  finally { $('#go').disabled = false; $('#goLbl').textContent = 'Generate' }
+}
+
+// ---------- history with waveform players ----------
+const fmt = s => isFinite(s) ? `${Math.floor(s/60)}:${String(Math.floor(s%60)).padStart(2,'0')}` : '0:00';
+async function loadHistory(newId, autoplay) {
+  const items = await api('/api/history');
+  $('#histCount').textContent = items.length ? `${items.length} files` : '';
+  $('#hist').innerHTML = items.length ? '' : '<div class="empty">Nothing yet — generated audio will appear here, saved to <b>output/&lt;model&gt;/&lt;date&gt;/</b></div>';
+  items.forEach(it => $('#hist').appendChild(card(it, it.id === newId)));
+  if (autoplay && newId) $('#hist .item.new .play')?.click();
+}
+function card(it, isNew) {
+  const el = document.createElement('div'); el.className = 'item' + (isNew ? ' new' : '');
+  const when = it.created ? new Date(it.created).toLocaleString([], {month:'short', day:'numeric', hour:'2-digit', minute:'2-digit'}) : '';
+  el.innerHTML = `<div class="item-top"><button class="play">▶</button><canvas class="wave"></canvas><span class="time">${fmt(it.duration)}</span></div>
+    <div class="item-text"></div>
+    <div class="item-meta"><span class="pill">${it.engine}</span><span class="pill">${it.mode}${it.voice && it.mode==='preset' ? ' · '+it.voice : ''}</span><span>${when}</span>${it.seconds ? `<span>· ${it.seconds}s gen</span>` : ''}<span class="sp"></span>
+    <a class="icon" href="${it.url}" download="${it.file}" title="Download"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v12m0 0l-5-5m5 5l5-5M4 21h16"/></svg></a>
+    <button class="icon rev" title="Show in Finder"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7a2 2 0 012-2h4l2 2h8a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2z"/></svg></button>
+    <button class="icon del" title="Delete"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h16M9 7V4h6v3m-8 0l1 13h8l1-13"/></svg></button></div>`;
+  el.querySelector('.item-text').textContent = it.text; el.querySelector('.item-text').title = it.file;
+  const audio = new Audio(it.url), cv = el.querySelector('.wave'), btn = el.querySelector('.play'), tm = el.querySelector('.time');
+  let peaks = null;
+  const draw = () => {
+    const dpr = devicePixelRatio, w = cv.clientWidth, h = cv.clientHeight; cv.width = w*dpr; cv.height = h*dpr;
+    const g = cv.getContext('2d'); g.scale(dpr, dpr); const cs = getComputedStyle(document.documentElement);
+    const n = Math.floor(w / 3), p = audio.duration ? audio.currentTime / audio.duration : 0;
+    for (let i = 0; i < n; i++) {
+      const v = peaks ? peaks[Math.floor(i / n * peaks.length)] : .15, bh = Math.max(2, v * h * .9);
+      g.fillStyle = i / n < p ? cs.getPropertyValue('--accent') : cs.getPropertyValue('--line');
+      g.fillRect(i*3, (h-bh)/2, 2, bh);
+    }
+  };
+  fetch(it.url).then(r => r.arrayBuffer()).then(b => new AudioContext().decodeAudioData(b)).then(buf => {
+    const d = buf.getChannelData(0), N = 200, s = Math.floor(d.length / N); peaks = [];
+    for (let i = 0; i < N; i++) { let m = 0; for (let j = 0; j < s; j += 8) m = Math.max(m, Math.abs(d[i*s+j])); peaks.push(m) }
+    const mx = Math.max(...peaks) || 1; peaks = peaks.map(x => x / mx); draw();
+  }).catch(() => {});
+  requestAnimationFrame(draw);
+  let raf; const tick = () => { draw(); tm.textContent = fmt(audio.currentTime || audio.duration); if (!audio.paused) raf = requestAnimationFrame(tick) };
+  btn.onclick = () => { if (audio.paused) { current && current !== audio && current.pause(); current = audio; audio.play() } else audio.pause() };
+  audio.onplay = () => { btn.textContent = '❚❚'; tick() };
+  audio.onpause = audio.onended = () => { btn.textContent = '▶'; cancelAnimationFrame(raf); draw(); tm.textContent = fmt(audio.duration) };
+  cv.onclick = e => { if (audio.duration) { audio.currentTime = e.offsetX / cv.clientWidth * audio.duration; draw() } };
+  el.querySelector('.rev').onclick = () => fetch('/api/reveal/' + it.id, {method: 'POST'});
+  el.querySelector('.del').onclick = async () => {
+    if (!await ask({title: 'Delete this clip?', message: it.file, ok: 'Delete', danger: true})) return;
+    audio.pause(); await api('/api/history/' + it.id, {method: 'DELETE'});
+    el.style.transition = '.25s'; el.style.opacity = 0; setTimeout(() => loadHistory(), 250);
+  };
+  return el;
+}
+
+// ---------- snapshots: save / restore every setting for the current model ----------
+let snaps = [];
+function toast(m) { const t = $('#toast'); t.textContent = m; t.classList.add('show'); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove('show'), 2200) }
+function getSettings() {
+  const st = {mode, voice: $('#voice').value, normalize: $('#normalize').checked, options: {}, design: {},
+    description: $('#dDesc').value, gender: $('#dGender').value, emotion: $('#dEmotion').value, design_name: $('#dName').value,
+    saved_voice: $('#savedVoice').value};
+  document.querySelectorAll('[data-opt]').forEach(s => st.options[s.dataset.opt] = s.value);
+  document.querySelectorAll('[data-d]').forEach(s => st.design[s.dataset.d] = s.value);
+  return st;
+}
+function applySettings(st) {
+  const setSel = (el, v) => { if (v != null && [...el.options].some(o => o.value === v)) el.value = v };
+  Object.entries(st.options || {}).forEach(([k, v]) => { const el = document.querySelector(`[data-opt="${k}"]`); if (!el) return; if (el.type === 'range') { el.value = v; el.nextElementSibling.value = v } else setSel(el, v) });
+  setSel($('#voice'), st.voice); setSel($('#dGender'), st.gender); setSel($('#dEmotion'), st.emotion); setSel($('#savedVoice'), st.saved_voice);
+  $('#dDesc').value = st.description || ''; $('#dName').value = st.design_name || ''; $('#normalize').checked = !!st.normalize;
+  Object.entries(st.design || {}).forEach(([k, v]) => { const el = document.querySelector(`[data-d="${k}"]`); if (el) { el.value = v; el.nextElementSibling.value = v } });
+  showVoiceInfo();
+  if (st.mode && eng.features[st.mode]) setMode(st.mode);
+}
+async function loadSnaps(select) {
+  snaps = await api('/api/presets/' + eng.id);
+  $('#snapSel').innerHTML = (snaps.length ? '<option value="">— choose a snapshot —</option>' : '<option value="">— none saved —</option>') +
+    snaps.map(p => `<option>${p.name.replace(/</g,'&lt;')}</option>`).join('');
+  if (select) $('#snapSel').value = select;
+  snapBtns();
+}
+$('#snapSel').onchange = () => {
+  const p = snaps.find(x => x.name === $('#snapSel').value);
+  snapBtns();
+  if (p) { applySettings(p.settings); toast(`Loaded “${p.name}”`) }
+};
+$('#snapSave').onclick = async () => {
+  const st = getSettings();
+  const guess = $('#snapSel').value || (st.mode === 'design' && (st.design_name || st.description)) || (st.mode === 'preset' && st.voice) || st.saved_voice || '';
+  const name = await ask({title: 'Save snapshot', message: 'Using an existing name overwrites it.', input: guess.slice(0, 60), ok: 'Save'});
+  if (!name || !name.trim()) return;
+  try { await api('/api/presets/' + eng.id, {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({name: name.trim(), settings: st})});
+        await loadSnaps(name.trim()); toast(`Saved “${name.trim()}”`) } catch (e) { status(e.message, true) }
+};
+$('#snapDel').onclick = async () => {
+  const n = $('#snapSel').value; if (!n || !await ask({title: `Delete snapshot “${n}”?`, ok: 'Delete', danger: true})) return;
+  await api(`/api/presets/${eng.id}/${encodeURIComponent(n)}`, {method: 'DELETE'}); await loadSnaps(); toast('Snapshot deleted');
+};
+
+function snapBtns() { const v = $('#snapSel').value ? '' : 'hidden'; $('#snapDel').style.visibility = v; $('#snapRen').style.visibility = v }
+$('#snapRen').onclick = async () => {
+  const n = $('#snapSel').value; if (!n) return;
+  const nn = await ask({title: 'Rename snapshot', input: n, ok: 'Rename'}); if (!nn || !nn.trim() || nn.trim() === n) return;
+  try { await api(`/api/presets/${eng.id}/${encodeURIComponent(n)}`, {method: 'PATCH', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({new_name: nn.trim()})});
+        await loadSnaps(nn.trim()); toast(`Renamed to “${nn.trim()}”`) } catch (e) { toast(e.message) }
+};
+// ---------- saved voices: rename / delete ----------
+function voiceBtns() { const v = $('#savedVoice').value ? '' : 'hidden'; $('#voiceDel').style.visibility = v; $('#voiceRen').style.visibility = v }
+$('#savedVoice').addEventListener('change', voiceBtns);
+$('#voiceRen').onclick = async () => {
+  const n = $('#savedVoice').value; if (!n) return;
+  const nn = await ask({title: 'Rename saved voice', input: n, ok: 'Rename'}); if (!nn || !nn.trim() || nn.trim() === n) return;
+  try { const r = await api(`/api/voices/${eng.id}/${encodeURIComponent(n)}`, {method: 'PATCH', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({new_name: nn.trim()})});
+        await refreshEngine(r.name); await loadSnaps($('#snapSel').value); toast(`Renamed to “${r.name}”`) } catch (e) { toast(e.message) }
+};
+$('#voiceDel').onclick = async () => {
+  const n = $('#savedVoice').value; if (!n || !await ask({title: `Delete saved voice “${n}”?`, message: 'This removes its reference audio permanently.', ok: 'Delete', danger: true})) return;
+  await api(`/api/voices/${eng.id}/${encodeURIComponent(n)}`, {method: 'DELETE'}); await refreshEngine(''); toast('Voice deleted');
+};
+
+// ---------- preset voice info (measured by engines/<id>/profile_voices.py) ----------
+function showVoiceInfo() {
+  const i = (eng.voice_info || {})[$('#voice').value]; if (!i) { $('#vinfo').innerHTML = ''; return }
+  const pills = [i.gender, i.language, i.pitch_hz && `pitch ${i.pitch_hz} Hz`, i.pitch_range_st && `range ${i.pitch_range_st} semitones`,
+    i.words_per_sec && `${i.words_per_sec} words/s`, i.brightness_hz && `brightness ${i.brightness_hz} Hz`].filter(Boolean);
+  $('#vinfo').innerHTML = pills.map(x => `<span class="pill">${x}</span>`).join('') + (i.summary && i.pitch_hz ? `<div class="sum">${i.summary}</div>` : '');
+}
+$('#voice').addEventListener('change', showVoiceInfo);
+// ---------- clear all generated audio ----------
+$('#clearAll').onclick = async () => {
+  const n = document.querySelectorAll('#hist .item').length; if (!n) return toast('History is already empty');
+  if (!await ask({title: `Delete all ${n} generated clips?`, message: "Removes every clip in output/ for every model. This can't be undone.\nSaved voices and snapshots are kept.", ok: 'Delete all', danger: true})) return;
+  current && current.pause(); const r = await api('/api/history', {method: 'DELETE'}); await loadHistory(); toast(`Deleted ${r.deleted} clips`);
+};
+
+// ---------- emotes ----------
+$('#emoteToggle').onclick = () => { const o = !$('#emotes').classList.contains('show');
+  $('#emotes').classList.toggle('show', o); $('#emoteHint').style.display = o ? '' : 'none'; $('#emoteToggle').classList.toggle('open', o) };
+function insertTag(tag) { // insert at the cursor with tidy spacing
+  const ta = $('#text'), a = ta.selectionStart ?? ta.value.length, b = ta.selectionEnd ?? a, v = ta.value;
+  const pre = v.slice(0, a), post = v.slice(b);
+  const ins = (pre && !/\s$/.test(pre) ? ' ' : '') + tag + (post && !/^\s/.test(post) ? ' ' : '');
+  ta.value = pre + ins + post; const c = (pre + ins).length; ta.focus(); ta.setSelectionRange(c, c); count();
+}
+
+$('#engine').onchange = pickEngine;
+loadEngines(); loadHistory();
+</script>
+</body>
+</html>

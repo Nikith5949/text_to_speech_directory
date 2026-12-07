@@ -1,0 +1,39 @@
+{
+  "id": "tinytts",
+  "label": "TinyTTS",
+  "tagline": "Ultra-light 1.6M-param English TTS \u00b7 ~3 MB \u00b7 single male voice",
+  "python": ".venv/bin/python",
+  "worker": "worker.py",
+  "license": "Not stated on PyPI \u2014 check repo before commercial use",
+  "links": {
+    "repo": "https://pypi.org/project/tiny-tts/",
+    "model": "https://huggingface.co/backtracking/tiny-tts"
+  },
+  "features": {
+    "preset": true,
+    "design": false,
+    "clone": false,
+    "normalize": false
+  },
+  "options": {
+    "speed": {
+      "type": "range",
+      "label": "Speed",
+      "min": 0.5,
+      "max": 2.0,
+      "step": 0.05,
+      "default": 1.0
+    }
+  },
+  "voices": [
+    "MALE"
+  ],
+  "default_voice": "MALE",
+  "voice_info": {
+    "MALE": {
+      "gender": "male",
+      "language": "English",
+      "summary": "English \u00b7 male"
+    }
+  }
+}
