@@ -13,6 +13,7 @@ import re
 import shutil
 import subprocess
 import threading
+import time
 from datetime import datetime
 from pathlib import Path
 
@@ -24,8 +25,24 @@ ROOT = Path(__file__).resolve().parent.parent
 ENGINES = ROOT / "engines"
 OUTPUT = ROOT / "output"
 VOICES = ROOT / "voices"  # saved clone references, per engine
+SECRETS = ROOT / "secrets.json"  # API keys for cloud engines (git-ignored, never sent to the browser)
 OUTPUT.mkdir(exist_ok=True)
 VOICES.mkdir(exist_ok=True)
+
+
+def _secrets():
+    try:
+        return json.loads(SECRETS.read_text())
+    except (OSError, ValueError):
+        return {}
+
+
+def api_key(m):
+    """Key for a cloud engine: the one saved in the Models panel, else its environment variable."""
+    spec = m.get("api_key")
+    if not spec:
+        return None
+    return _secrets().get(m["id"]) or os.environ.get(spec.get("env", ""), "")
 
 app = FastAPI(title="all_tts")
 
@@ -45,7 +62,7 @@ def slug(s, n=40):
 def manifests():
     out = {}
     for f in sorted(ENGINES.glob("*/engine.json")):
-        m = json.loads(f.read_text())
+        m = json.loads(f.read_text(encoding="utf-8"))
         py = f.parent / m["python"]
         if not py.exists() and os.name == "nt":  # Windows venvs keep python in Scripts/
             py = f.parent / ".venv" / "Scripts" / "python.exe"
@@ -98,6 +115,19 @@ def worker_for(eid):
 _jobs: dict[str, dict] = {}
 
 
+_size_cache: dict[str, tuple[float, int]] = {}
+
+
+def _size_mb_cached(d: Path, ttl=60):
+    """Walking big venvs takes seconds on Windows; the Models list only needs a recent figure."""
+    hit = _size_cache.get(d.name)
+    if hit and time.time() - hit[0] < ttl and not (d / ".installing").exists():
+        return hit[1]
+    mb = _size_mb(d)
+    _size_cache[d.name] = (time.time(), mb)
+    return mb
+
+
 def _size_mb(d: Path):
     total = 0
     for sub in (".venv", "models"):
@@ -141,6 +171,7 @@ def install_engine(eid: str):
     if _jobs.get(eid, {}).get("state") == "running":
         raise HTTPException(409, "already installing")
     _stop_worker(eid)
+    _size_cache.pop(eid, None)
     _jobs[eid] = {"state": "running"}
     threading.Thread(target=_run_install, args=(eid,), daemon=True).start()
     return {"ok": True}
@@ -165,6 +196,7 @@ def uninstall_engine(eid: str, models: bool = True):
     for sub in [".venv"] + (["models"] if models else []):
         shutil.rmtree(ENGINES / eid / sub, ignore_errors=True)
     (ENGINES / eid / "install.log").unlink(missing_ok=True)
+    _size_cache.pop(eid, None)
     return {"ok": True, "freed_mb": before - _size_mb(ENGINES / eid)}
 
 
@@ -174,9 +206,42 @@ def engines():
     for eid, m in ms.items():
         m["loaded"] = eid in _workers and _workers[eid].alive()
         m["job"] = _jobs.get(eid, {}).get("state")
-        m["size_mb"] = _size_mb(ENGINES / eid)
+        m["size_mb"] = _size_mb_cached(ENGINES / eid)
         m["saved_voices"] = sorted(p.stem for p in (VOICES / eid).glob("*.wav")) if (VOICES / eid).exists() else []
+        if m.get("api_key"):
+            m["has_key"] = bool(api_key(m))
     return [{k: v for k, v in m.items() if k != "_py"} for m in ms.values()]
+
+
+@app.put("/api/engines/{eid}/key")
+def set_key(eid: str, body: dict):
+    """Save (or with an empty key, forget) a cloud engine's API key in secrets.json."""
+    m = manifests().get(eid)
+    if not m or not m.get("api_key"):
+        raise HTTPException(404, "engine has no API key")
+    s = _secrets()
+    key = str(body.get("key", "")).strip()
+    if key:
+        s[eid] = key
+    else:
+        s.pop(eid, None)
+    SECRETS.write_text(json.dumps(s, indent=2))
+    return {"ok": True, "has_key": bool(api_key(m))}
+
+
+@app.get("/api/engines/{eid}/voices")
+def live_voices(eid: str):
+    """Ask a cloud engine's worker for the account's current voice list (falls back to the manifest's)."""
+    m = manifests().get(eid)
+    if not m or not m.get("dynamic_voices"):
+        raise HTTPException(404, "engine has no live voice list")
+    key = api_key(m)
+    if not key:
+        raise HTTPException(400, f"Set your {m['api_key'].get('label', m['label'] + ' API key')} in ⚙︎ Models first")
+    reply = worker_for(eid).call({"cmd": "voices", "api_key": key})
+    if not reply.get("ok"):
+        raise HTTPException(502, reply.get("error", "could not list voices"))
+    return {"voices": reply["voices"], "voice_info": reply.get("voice_info", {})}
 
 
 @app.post("/api/generate")
@@ -220,8 +285,14 @@ def generate(
                 shutil.copyfileobj(ref_audio.file, f)
             if ref.suffix != ".wav":  # normalise any upload/recording to wav
                 wav = ref.with_suffix(".wav")
-                r = subprocess.run(["afconvert", "-f", "WAVE", "-d", "LEI16@24000", "-c", "1", str(ref), str(wav)],
-                                   capture_output=True)
+                if shutil.which("ffmpeg"):  # Windows / Linux
+                    cmd = ["ffmpeg", "-y", "-loglevel", "error", "-i", str(ref), "-ac", "1", "-ar", "24000", str(wav)]
+                else:  # macOS built-in
+                    cmd = ["afconvert", "-f", "WAVE", "-d", "LEI16@24000", "-c", "1", str(ref), str(wav)]
+                try:
+                    r = subprocess.run(cmd, capture_output=True)
+                except FileNotFoundError:
+                    r = subprocess.CompletedProcess(cmd, 1)
                 ref.unlink(missing_ok=True)
                 if r.returncode:
                     raise HTTPException(400, "Could not read that audio file")
@@ -241,11 +312,17 @@ def generate(
         vdir.mkdir(parents=True, exist_ok=True)
         req["design_voice_path"] = str(vdir / f"{slug(save_as or d['description'], 30)}.wav")
 
+    m = manifests().get(engine) or {}
+    if m.get("api_key"):
+        key = api_key(m)
+        if not key:
+            raise HTTPException(400, f"Set your {m['api_key'].get('label', m['label'] + ' API key')} in ⚙︎ Models first")
+        req["api_key"] = key
     reply = worker_for(engine).call(req)
     if not reply.get("ok"):
         raise HTTPException(500, reply.get("error", "generation failed"))
     meta = {"engine": engine, "created": now.isoformat(timespec="seconds"), "file": out.name,
-            **{k: v for k, v in req.items() if k not in ("out_path",)}, **reply}
+            **{k: v for k, v in req.items() if k not in ("out_path", "api_key")}, **reply}
     out.with_suffix(".json").write_text(json.dumps(meta, indent=2))
     return item(out)
 
@@ -382,7 +459,10 @@ def delete(rel: str):
 def reveal(rel: str):
     p = (OUTPUT / rel).resolve()
     if OUTPUT.resolve() in p.parents and p.exists():
-        subprocess.run(["open", "-R", str(p)])
+        if os.name == "nt":
+            subprocess.run(["explorer", f"/select,{p}"])
+        else:
+            subprocess.run(["open", "-R", str(p)])
     return {"ok": True}
 
 

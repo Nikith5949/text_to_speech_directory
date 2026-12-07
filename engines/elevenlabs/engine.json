@@ -1,0 +1,256 @@
+{
+  "id": "elevenlabs",
+  "label": "ElevenLabs (API)",
+  "tagline": "Cloud · premium natural voices · needs an ElevenLabs API key (paid per character)",
+  "python": ".venv/bin/python",
+  "worker": "worker.py",
+  "license": "Commercial cloud service",
+  "links": {
+    "repo": "https://elevenlabs.io/docs/api-reference/text-to-speech/convert",
+    "model": "https://elevenlabs.io/docs/overview/models"
+  },
+  "api_key": {
+    "label": "ElevenLabs API key",
+    "env": "ELEVENLABS_API_KEY",
+    "url": "https://elevenlabs.io/app/settings/api-keys"
+  },
+  "dynamic_voices": true,
+  "features": {
+    "preset": true,
+    "design": false,
+    "clone": false,
+    "normalize": false
+  },
+  "options": {
+    "model_id": {
+      "label": "Model",
+      "choices": [
+        "eleven_multilingual_v2",
+        "eleven_v3",
+        "eleven_v4",
+        "eleven_v4_turbo",
+        "eleven_flash_v2_5",
+        "eleven_flash_v2",
+        "eleven_turbo_v2_5"
+      ],
+      "default": "eleven_multilingual_v2"
+    },
+    "language_code": {
+      "label": "Language",
+      "choices": [
+        "auto",
+        "en",
+        "es",
+        "fr",
+        "de",
+        "it",
+        "pt",
+        "pl",
+        "hi",
+        "ja",
+        "ko",
+        "zh",
+        "ar",
+        "ru",
+        "nl",
+        "tr",
+        "sv",
+        "id",
+        "ta",
+        "te",
+        "ml"
+      ],
+      "default": "auto"
+    },
+    "text_normalization": {
+      "label": "Text normalization",
+      "choices": [
+        "auto",
+        "on",
+        "off"
+      ],
+      "default": "auto"
+    },
+    "speaker_boost": {
+      "label": "Speaker boost",
+      "choices": [
+        "on",
+        "off"
+      ],
+      "default": "on"
+    },
+    "custom_voice_id": {
+      "type": "text",
+      "label": "Voice ID override (optional)",
+      "default": "",
+      "placeholder": "paste any voice ID from your ElevenLabs library",
+      "hint": "Leave empty to use the voice picked above."
+    },
+    "seed": {
+      "type": "text",
+      "label": "Seed (optional)",
+      "default": "",
+      "placeholder": "e.g. 42 — same seed + settings ≈ same take"
+    },
+    "stability": {
+      "type": "range",
+      "label": "Stability",
+      "min": 0,
+      "max": 1,
+      "step": 0.05,
+      "default": 0.5,
+      "hint": "Lower = more expressive, higher = steadier"
+    },
+    "similarity_boost": {
+      "type": "range",
+      "label": "Similarity",
+      "min": 0,
+      "max": 1,
+      "step": 0.05,
+      "default": 0.75,
+      "hint": "How closely to match the original voice"
+    },
+    "style": {
+      "type": "range",
+      "label": "Style exaggeration",
+      "min": 0,
+      "max": 1,
+      "step": 0.05,
+      "default": 0,
+      "hint": "Adds emotion; slower and less stable"
+    },
+    "speed": {
+      "type": "range",
+      "label": "Speed",
+      "min": 0.7,
+      "max": 1.2,
+      "step": 0.05,
+      "default": 1.0
+    }
+  },
+  "voices": [
+    "21m00Tcm4TlvDq8ikWAM",
+    "EXAVITQu4vr4xnSDxMaL",
+    "9BWtsMINqrJLrRacOk9x",
+    "FGY2WhTYpPnrIDTdsKH5",
+    "XB0fDUnXU5powFXDhCwa",
+    "pFZP5JQG7iQjIQuC4Bku",
+    "XrExE9yKIg1WjnnlVkGX",
+    "cgSgspJ2msm6clMCkdW9",
+    "JBFqnCBsd6RMkjVDRZzb",
+    "pNInz6obpgDQGcFmaJgB",
+    "nPczCjzI2devNBz1zQrb",
+    "onwK4e9ZLuTAKqWW03F9",
+    "TX3LPaxmHKxFdv7VOQHJ",
+    "IKne3meq5aSn9XLyUdCD",
+    "N2lVS1w4EtoT3dr4eOWO",
+    "CwhRBWXzGAHq8TQ4Fs17",
+    "cjVigY5qzO86Huf0OWal",
+    "iP95p4xoKVk53GoZ742B",
+    "bIHbv24MWmeRgasZH58o",
+    "SAz9YHcvj6GT2YYXdXww"
+  ],
+  "default_voice": "JBFqnCBsd6RMkjVDRZzb",
+  "voice_info": {
+    "21m00Tcm4TlvDq8ikWAM": {
+      "name": "Rachel",
+      "gender": "female",
+      "summary": "calm · narration"
+    },
+    "EXAVITQu4vr4xnSDxMaL": {
+      "name": "Sarah",
+      "gender": "female",
+      "summary": "soft · news"
+    },
+    "9BWtsMINqrJLrRacOk9x": {
+      "name": "Aria",
+      "gender": "female",
+      "summary": "expressive"
+    },
+    "FGY2WhTYpPnrIDTdsKH5": {
+      "name": "Laura",
+      "gender": "female",
+      "summary": "upbeat"
+    },
+    "XB0fDUnXU5powFXDhCwa": {
+      "name": "Charlotte",
+      "gender": "female",
+      "summary": "seductive · Swedish accent"
+    },
+    "pFZP5JQG7iQjIQuC4Bku": {
+      "name": "Lily",
+      "gender": "female",
+      "summary": "warm · British"
+    },
+    "XrExE9yKIg1WjnnlVkGX": {
+      "name": "Matilda",
+      "gender": "female",
+      "summary": "friendly"
+    },
+    "cgSgspJ2msm6clMCkdW9": {
+      "name": "Jessica",
+      "gender": "female",
+      "summary": "expressive · young"
+    },
+    "JBFqnCBsd6RMkjVDRZzb": {
+      "name": "George",
+      "gender": "male",
+      "summary": "warm · British narration"
+    },
+    "pNInz6obpgDQGcFmaJgB": {
+      "name": "Adam",
+      "gender": "male",
+      "summary": "deep · narration"
+    },
+    "nPczCjzI2devNBz1zQrb": {
+      "name": "Brian",
+      "gender": "male",
+      "summary": "deep · narration"
+    },
+    "onwK4e9ZLuTAKqWW03F9": {
+      "name": "Daniel",
+      "gender": "male",
+      "summary": "authoritative · British news"
+    },
+    "TX3LPaxmHKxFdv7VOQHJ": {
+      "name": "Liam",
+      "gender": "male",
+      "summary": "articulate · young"
+    },
+    "IKne3meq5aSn9XLyUdCD": {
+      "name": "Charlie",
+      "gender": "male",
+      "summary": "natural · Australian"
+    },
+    "N2lVS1w4EtoT3dr4eOWO": {
+      "name": "Callum",
+      "gender": "male",
+      "summary": "intense · characters"
+    },
+    "CwhRBWXzGAHq8TQ4Fs17": {
+      "name": "Roger",
+      "gender": "male",
+      "summary": "confident"
+    },
+    "cjVigY5qzO86Huf0OWal": {
+      "name": "Eric",
+      "gender": "male",
+      "summary": "friendly"
+    },
+    "iP95p4xoKVk53GoZ742B": {
+      "name": "Chris",
+      "gender": "male",
+      "summary": "casual"
+    },
+    "bIHbv24MWmeRgasZH58o": {
+      "name": "Will",
+      "gender": "male",
+      "summary": "friendly · young"
+    },
+    "SAz9YHcvj6GT2YYXdXww": {
+      "name": "River",
+      "gender": "androgynous",
+      "summary": "confident"
+    }
+  }
+}

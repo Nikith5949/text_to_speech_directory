@@ -9,3 +9,5 @@ output/
 voices/
 presets/
 .DS_Store
+# API keys for cloud engines
+secrets.json

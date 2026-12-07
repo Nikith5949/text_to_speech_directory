@@ -1,0 +1,230 @@
+{
+  "id": "minimax",
+  "label": "MiniMax Speech (API)",
+  "tagline": "Cloud · speech-2.8 / 2.6 · emotions, pitch, voice effects · needs a MiniMax API key",
+  "python": ".venv/bin/python",
+  "worker": "worker.py",
+  "license": "Commercial cloud service",
+  "links": {
+    "repo": "https://platform.minimax.io/docs/api-reference/speech-t2a-http",
+    "model": "https://platform.minimax.io/docs/api-reference/speech-t2a-http"
+  },
+  "api_key": {
+    "label": "MiniMax API key",
+    "env": "MINIMAX_API_KEY",
+    "url": "https://platform.minimax.io/user-center/basic-information/interface-key"
+  },
+  "dynamic_voices": true,
+  "features": {
+    "preset": true,
+    "design": false,
+    "clone": false,
+    "normalize": false
+  },
+  "options": {
+    "model": {
+      "label": "Model",
+      "choices": [
+        "speech-2.8-hd",
+        "speech-2.8-turbo",
+        "speech-2.6-hd",
+        "speech-2.6-turbo",
+        "speech-02-hd",
+        "speech-02-turbo"
+      ],
+      "default": "speech-2.8-hd"
+    },
+    "emotion": {
+      "label": "Emotion",
+      "choices": [
+        "auto",
+        "happy",
+        "sad",
+        "angry",
+        "fearful",
+        "disgusted",
+        "surprised",
+        "calm",
+        "fluent",
+        "whisper"
+      ],
+      "default": "auto"
+    },
+    "language_boost": {
+      "label": "Language boost",
+      "choices": [
+        "auto",
+        "English",
+        "Chinese",
+        "Chinese,Yue",
+        "Japanese",
+        "Korean",
+        "Spanish",
+        "French",
+        "German",
+        "Italian",
+        "Portuguese",
+        "Russian",
+        "Hindi",
+        "Arabic",
+        "Indonesian",
+        "none"
+      ],
+      "default": "auto"
+    },
+    "sound_effect": {
+      "label": "Voice effect",
+      "choices": [
+        "none",
+        "spacious_echo",
+        "auditorium_echo",
+        "lofi_telephone",
+        "robotic"
+      ],
+      "default": "none"
+    },
+    "region": {
+      "label": "Account region",
+      "choices": [
+        "global",
+        "china"
+      ],
+      "default": "global"
+    },
+    "custom_voice_id": {
+      "type": "text",
+      "label": "Voice ID override (optional)",
+      "default": "",
+      "placeholder": "any system, cloned or designed voice_id",
+      "hint": "Leave empty to use the voice picked above."
+    },
+    "speed": {
+      "type": "range",
+      "label": "Speed",
+      "min": 0.5,
+      "max": 2,
+      "step": 0.05,
+      "default": 1.0
+    },
+    "vol": {
+      "type": "range",
+      "label": "Volume",
+      "min": 0.1,
+      "max": 10,
+      "step": 0.1,
+      "default": 1.0
+    },
+    "pitch": {
+      "type": "range",
+      "label": "Pitch (semitones)",
+      "min": -12,
+      "max": 12,
+      "step": 1,
+      "default": 0
+    },
+    "modify_pitch": {
+      "type": "range",
+      "label": "Timbre: deep ↔ bright",
+      "min": -100,
+      "max": 100,
+      "step": 5,
+      "default": 0
+    },
+    "modify_intensity": {
+      "type": "range",
+      "label": "Timbre: strong ↔ soft",
+      "min": -100,
+      "max": 100,
+      "step": 5,
+      "default": 0
+    },
+    "modify_timbre": {
+      "type": "range",
+      "label": "Timbre: nasal ↔ crisp",
+      "min": -100,
+      "max": 100,
+      "step": 5,
+      "default": 0
+    }
+  },
+  "voices": [
+    "English_expressive_narrator",
+    "English_Graceful_Lady",
+    "English_Insightful_Speaker",
+    "English_radiant_girl",
+    "English_Persuasive_Man",
+    "English_Lucky_Robot",
+    "Chinese (Mandarin)_Lyrical_Voice",
+    "Chinese (Mandarin)_HK_Flight_Attendant",
+    "Japanese_Whisper_Belle",
+    "Cantonese_GentleLady",
+    "Cantonese_podacast_host_1",
+    "female-chengshu",
+    "female-tianmei"
+  ],
+  "default_voice": "English_expressive_narrator",
+  "voice_info": {
+    "English_expressive_narrator": {
+      "name": "English expressive narrator"
+    },
+    "English_Graceful_Lady": {
+      "name": "English Graceful Lady"
+    },
+    "English_Insightful_Speaker": {
+      "name": "English Insightful Speaker"
+    },
+    "English_radiant_girl": {
+      "name": "English radiant girl"
+    },
+    "English_Persuasive_Man": {
+      "name": "English Persuasive Man"
+    },
+    "English_Lucky_Robot": {
+      "name": "English Lucky Robot"
+    },
+    "Chinese (Mandarin)_Lyrical_Voice": {
+      "name": "Chinese (Mandarin) Lyrical Voice"
+    },
+    "Chinese (Mandarin)_HK_Flight_Attendant": {
+      "name": "Chinese (Mandarin) HK Flight Attendant"
+    },
+    "Japanese_Whisper_Belle": {
+      "name": "Japanese Whisper Belle"
+    },
+    "Cantonese_GentleLady": {
+      "name": "Cantonese GentleLady"
+    },
+    "Cantonese_podacast_host_1": {
+      "name": "Cantonese podacast host 1"
+    },
+    "female-chengshu": {
+      "name": "female-chengshu"
+    },
+    "female-tianmei": {
+      "name": "female-tianmei"
+    }
+  },
+  "emotes": [
+    {
+      "tag": "(laughs)",
+      "label": "Laugh"
+    },
+    {
+      "tag": "(sighs)",
+      "label": "Sigh"
+    },
+    {
+      "tag": "(coughs)",
+      "label": "Cough"
+    },
+    {
+      "tag": "(breath)",
+      "label": "Breath"
+    },
+    {
+      "tag": "<#0.5#>",
+      "label": "Pause 0.5s"
+    }
+  ],
+  "emote_hint": "Interjections like (laughs) work on speech-2.8 models; <#x#> inserts a pause of x seconds."
+}

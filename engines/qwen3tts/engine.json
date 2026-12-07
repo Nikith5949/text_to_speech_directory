@@ -1,0 +1,216 @@
+{
+  "id": "qwen3tts",
+  "label": "Qwen3-TTS",
+  "tagline": "Alibaba Qwen · 9 speakers + style instructions · voice design · cloning · 10 languages · slow on CPU",
+  "python": ".venv/bin/python",
+  "worker": "worker.py",
+  "license": "Apache-2.0",
+  "links": {
+    "repo": "https://github.com/QwenLM/Qwen3-TTS",
+    "model": "https://huggingface.co/collections/Qwen/qwen3-tts"
+  },
+  "features": {
+    "preset": true,
+    "design": true,
+    "clone": true,
+    "normalize": false
+  },
+  "options": {
+    "model_size": {
+      "label": "Model size",
+      "choices": [
+        "0.6B",
+        "1.7B"
+      ],
+      "default": "0.6B",
+      "modes": [
+        "preset",
+        "clone"
+      ]
+    },
+    "language": {
+      "label": "Language",
+      "choices": [
+        "Auto",
+        "English",
+        "Chinese",
+        "Japanese",
+        "Korean",
+        "German",
+        "French",
+        "Russian",
+        "Portuguese",
+        "Spanish",
+        "Italian"
+      ],
+      "default": "Auto"
+    },
+    "clone_mode": {
+      "label": "Clone using",
+      "choices": [
+        "auto",
+        "speaker embedding only"
+      ],
+      "default": "auto",
+      "modes": [
+        "clone"
+      ]
+    },
+    "instruct": {
+      "type": "text",
+      "label": "Style instruction (optional)",
+      "default": "",
+      "placeholder": "e.g. Very happy and excited. / Whisper softly. / 用特别愤怒的语气说",
+      "modes": [
+        "preset"
+      ],
+      "hint": "Natural-language direction for emotion, tone and pace."
+    },
+    "ref_text": {
+      "type": "text",
+      "label": "Reference transcript",
+      "default": "",
+      "placeholder": "exact words spoken in the reference clip",
+      "modes": [
+        "clone"
+      ],
+      "hint": "Best quality. Leave empty to clone from the speaker embedding only."
+    },
+    "seed": {
+      "type": "text",
+      "label": "Seed (optional)",
+      "default": "",
+      "placeholder": "e.g. 42 for a repeatable take"
+    },
+    "temperature": {
+      "type": "range",
+      "label": "Temperature",
+      "min": 0.1,
+      "max": 1.5,
+      "step": 0.05,
+      "default": 0.9,
+      "hint": "Higher = more varied delivery"
+    },
+    "top_p": {
+      "type": "range",
+      "label": "Top-p",
+      "min": 0.1,
+      "max": 1.0,
+      "step": 0.05,
+      "default": 1.0
+    },
+    "top_k": {
+      "type": "range",
+      "label": "Top-k",
+      "min": 1,
+      "max": 100,
+      "step": 1,
+      "default": 50
+    },
+    "repetition_penalty": {
+      "type": "range",
+      "label": "Repetition penalty",
+      "min": 1.0,
+      "max": 1.5,
+      "step": 0.01,
+      "default": 1.05
+    },
+    "subtalker_temperature": {
+      "type": "range",
+      "label": "Sub-talker temperature",
+      "min": 0.1,
+      "max": 1.5,
+      "step": 0.05,
+      "default": 0.9,
+      "hint": "Acoustic detail sampling"
+    },
+    "subtalker_top_p": {
+      "type": "range",
+      "label": "Sub-talker top-p",
+      "min": 0.1,
+      "max": 1.0,
+      "step": 0.05,
+      "default": 1.0
+    },
+    "subtalker_top_k": {
+      "type": "range",
+      "label": "Sub-talker top-k",
+      "min": 1,
+      "max": 100,
+      "step": 1,
+      "default": 50
+    },
+    "max_new_tokens": {
+      "type": "range",
+      "label": "Max length (tokens)",
+      "min": 256,
+      "max": 8192,
+      "step": 256,
+      "default": 2048,
+      "hint": "12 tokens ≈ 1 second of audio"
+    }
+  },
+  "voices": [
+    "Vivian",
+    "Serena",
+    "Uncle_Fu",
+    "Dylan",
+    "Eric",
+    "Ryan",
+    "Aiden",
+    "Ono_Anna",
+    "Sohee"
+  ],
+  "default_voice": "Ryan",
+  "voice_info": {
+    "Vivian": {
+      "gender": "female",
+      "language": "Chinese",
+      "summary": "Bright, slightly edgy young female voice"
+    },
+    "Serena": {
+      "gender": "female",
+      "language": "Chinese",
+      "summary": "Warm, gentle young female voice"
+    },
+    "Uncle_Fu": {
+      "gender": "male",
+      "language": "Chinese",
+      "summary": "Seasoned male voice, low mellow timbre"
+    },
+    "Dylan": {
+      "gender": "male",
+      "language": "Chinese (Beijing)",
+      "summary": "Youthful Beijing male, clear natural timbre"
+    },
+    "Eric": {
+      "gender": "male",
+      "language": "Chinese (Sichuan)",
+      "summary": "Lively Chengdu male, slightly husky brightness"
+    },
+    "Ryan": {
+      "gender": "male",
+      "language": "English",
+      "summary": "Dynamic male voice with strong rhythmic drive"
+    },
+    "Aiden": {
+      "gender": "male",
+      "language": "English",
+      "summary": "Sunny American male, clear midrange"
+    },
+    "Ono_Anna": {
+      "gender": "female",
+      "language": "Japanese",
+      "summary": "Playful Japanese female, light nimble timbre"
+    },
+    "Sohee": {
+      "gender": "female",
+      "language": "Korean",
+      "summary": "Warm Korean female voice with rich emotion"
+    }
+  },
+  "design": {
+    "placeholder": "e.g. Male, 30s, deep calm narrator voice with a slight British accent"
+  },
+  "clone_hint": "A clean 3–10 second clip. Add its transcript below for the best match."
+}

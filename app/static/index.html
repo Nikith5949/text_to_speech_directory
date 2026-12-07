@@ -176,7 +176,7 @@ textarea{min-height:170px;resize:vertical;line-height:1.55}
       <div class="pane" data-pane="design">
         <div class="field"><p class="label">Describe the voice</p>
           <input type="text" id="dDesc" placeholder="e.g. A wise old wizard telling a story"></div>
-        <div class="row">
+        <div class="row" id="dGE">
           <div class="field"><p class="label">Gender</p><select id="dGender"><option value="">Any</option><option>female</option><option>male</option></select></div>
           <div class="field"><p class="label">Emotion</p><select id="dEmotion"><option value="">Neutral</option></select></div>
         </div>
@@ -268,7 +268,8 @@ async function renderMgr() {
     const run = e.job === 'running';
     const st = run ? '<span class="st run">installing…</span>' : e.installed ? `<span class="st ok">installed · ${e.size_mb >= 1000 ? (e.size_mb/1000).toFixed(1)+' GB' : e.size_mb+' MB'}</span>`
       : e.job === 'failed' ? '<span class="st bad">install failed</span>' : '<span class="st">not installed</span>';
-    const btns = run ? '' : (e.installed ? `<button class="b" data-reinstall="${e.id}">Reinstall</button><button class="b del" data-remove="${e.id}">Remove</button>`
+    const keyBtn = e.api_key ? `<button class="b ${e.has_key ? '' : 'pri'}" data-key="${e.id}">${e.has_key ? 'API key ✓' : 'Set API key'}</button>` : '';
+    const btns = run ? '' : keyBtn + (e.installed ? `<button class="b" data-reinstall="${e.id}">Reinstall</button><button class="b del" data-remove="${e.id}">Remove</button>`
       : `<button class="b pri" data-install="${e.id}">Install</button>${e.size_mb ? `<button class="b del" data-remove="${e.id}">Delete files</button>` : ''}`);
     return `<div class="row"><div class="rt"><span class="nm">${e.label}</span>${st}<div class="acts2">${btns}<button class="b" data-log="${e.id}">${openLogs.has(e.id)||run?'Hide log':'Log'}</button></div></div>
       <div class="tg">${e.tagline || ''}</div>${(run || openLogs.has(e.id)) ? `<pre>${(logs[e.id] || 'no log yet').replace(/[<&]/g, c => c === '<' ? '&lt;' : '&amp;')}</pre>` : ''}</div>`;
@@ -287,6 +288,15 @@ $('#mgrList').onclick = async ev => {
   const d = b.dataset;
   try {
     if (d.log) { openLogs.has(d.log) ? openLogs.delete(d.log) : openLogs.add(d.log); return renderMgr() }
+    if (d.key) {
+      const e = (await api('/api/engines')).find(x => x.id === d.key), spec = e.api_key;
+      const k = await ask({title: `${e.label} API key`, input: '', ok: 'Save',
+        message: `${e.has_key ? 'A key is saved. Paste a new one to replace it, or leave empty and Save to forget it. ' : ''}Get one at ${spec.url}. Stored only on this computer in secrets.json${spec.env ? ` (or set ${spec.env})` : ''}.`});
+      if (k === null) return;
+      const r = await api(`/api/engines/${d.key}/key`, {method: 'PUT', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({key: k})});
+      toast(r.has_key ? `${e.label} key saved` : `${e.label} key removed`);
+      return renderMgr();
+    }
     const id = d.install || d.reinstall || d.remove;
     const label = engines.find(e => e.id === id)?.label || id;
     if (d.reinstall && !await ask({title: `Reinstall ${label}?`, message: 'Rebuilds its Python environment. Downloaded weights are kept.', ok: 'Reinstall'})) return;
@@ -340,23 +350,34 @@ function pickEngine() {
   // engine-specific options
   // engine options: dropdowns go beside the model picker, sliders go in the Settings row
   const ents = Object.entries(eng.options || {});
-  $('#optFields').innerHTML = ents.filter(([, o]) => o.type !== 'range').map(([k, o]) =>
-    `<div class="field"><p class="label">${o.label}</p><select data-opt="${k}">${(o.choices === 'voices' ? ['none', ...eng.voices] : o.choices).map(c => `<option ${c===o.default?'selected':''}>${c}</option>`).join('')}</select></div>`).join('');
+  // o.modes (optional) limits an option to some tabs, e.g. ["clone"]; setMode() shows/hides it
+  const md = o => o.modes ? ` data-modes="${o.modes.join(' ')}"` : '';
+  const esc = s => String(s ?? '').replace(/[&"<]/g, c => ({'&':'&amp;','"':'&quot;','<':'&lt;'})[c]);
+  $('#optFields').innerHTML = ents.filter(([, o]) => !o.type).map(([k, o]) =>
+    `<div class="field"${md(o)}><p class="label">${o.label}</p><select data-opt="${k}">${(o.choices === 'voices' ? ['none', ...eng.voices] : o.choices).map(c => `<option ${c===o.default?'selected':''}>${c}</option>`).join('')}</select></div>`).join('');
   const rng = ents.filter(([, o]) => o.type === 'range');
-  $('#optSliders').innerHTML = rng.length ? '<p class="label">Settings</p><div class="row">' + rng.map(([k, o]) =>
-    `<div class="field"><p class="label" style="text-transform:none;letter-spacing:0">${o.label}</p><div class="slider"><input type="range" data-opt="${k}" min="${o.min}" max="${o.max}" step="${o.step}" value="${o.default}" oninput="this.nextElementSibling.value=this.value"><output>${o.default}</output></div>${o.hint ? `<div class="hint">${o.hint}</div>` : ''}</div>`).join('') + '</div>' : '';
+  const txt = ents.filter(([, o]) => o.type === 'text');
+  $('#optSliders').innerHTML = (txt.length ? txt.map(([k, o]) =>
+    `<div class="field"${md(o)}><p class="label">${o.label}</p><input type="text" data-opt="${k}" value="${esc(o.default)}" placeholder="${esc(o.placeholder)}">${o.hint ? `<div class="hint">${o.hint}</div>` : ''}</div>`).join('') : '')
+    + (rng.length ? '<p class="label">Settings</p><div class="row">' + rng.map(([k, o]) =>
+    `<div class="field"${md(o)}><p class="label" style="text-transform:none;letter-spacing:0">${o.label}</p><div class="slider"><input type="range" data-opt="${k}" min="${o.min}" max="${o.max}" step="${o.step}" value="${o.default}" oninput="this.nextElementSibling.value=this.value"><output>${o.default}</output></div>${o.hint ? `<div class="hint">${o.hint}</div>` : ''}</div>`).join('') + '</div>' : '');
   // tabs
   const modes = Object.keys(MODES).filter(m => eng.features[m]);
   $('#tabs').innerHTML = '<div class="tab-ind" id="tabInd"></div>' + modes.map(m => `<button class="tab" data-m="${m}">${MODES[m]}</button>`).join('');
   $('#tabs').querySelectorAll('.tab').forEach(t => t.onclick = () => setMode(t.dataset.m));
   // preset voices
   const VI = eng.voice_info || {};
-  $('#voice').innerHTML = (eng.voices || []).map(v => { const i = VI[v];
-    return `<option value="${v}">${v.replace(/_/g,' ')}${i ? ` — ${[i.language, i.gender, i.pitch_hz && i.pitch_hz + ' Hz'].filter(Boolean).join(', ')}` : ''}</option>` }).join('');
-  $('#voice').value = eng.default_voice || '';
-  showVoiceInfo();
+  fillVoices();
+  if (eng.dynamic_voices && eng.has_key) {  // cloud engine: swap in the account's live voice list
+    const id = eng.id;
+    api(`/api/engines/${id}/voices`).then(r => { if (eng.id !== id || !r.voices.length) return;
+      const keep = $('#voice').value; eng.voices = r.voices; eng.voice_info = {...(eng.voice_info || {}), ...r.voice_info};
+      fillVoices(); if (r.voices.includes(keep)) { $('#voice').value = keep; showVoiceInfo() } }).catch(e => status(e.message, true));
+  }
   // design
   const d = eng.design || {};
+  $('#dGE').style.display = d.emotions ? '' : 'none';  // engines without emotion/gender knobs (e.g. Qwen) hide them
+  $('#dDesc').placeholder = d.placeholder || 'e.g. A wise old wizard telling a story';
   $('#dEmotion').innerHTML = '<option value="">Neutral</option>' + (d.emotions || []).map(e => `<option>${e}</option>`).join('');
   $('#dSliders').innerHTML = ['speed','pitch','emotion_strength','gender_strength'].filter(k => d[k]).map(k => {
     const [mn, mx, df] = d[k];
@@ -376,9 +397,18 @@ function pickEngine() {
   loadSnaps();
 }
 
+function fillVoices() {
+  const VI = eng.voice_info || {};
+  $('#voice').innerHTML = (eng.voices || []).map(v => { const i = VI[v];
+    return `<option value="${v}">${i?.name || v.replace(/_/g,' ')}${i ? ` — ${[i.language, i.gender, i.pitch_hz && i.pitch_hz + ' Hz'].filter(Boolean).join(', ')}` : ''}</option>` }).join('');
+  $('#voice').value = eng.default_voice || eng.voices?.[0] || '';
+  showVoiceInfo();
+}
+
 function setMode(m) {
   mode = m;
   document.querySelectorAll('.pane').forEach(p => p.classList.toggle('show', p.dataset.pane === m));
+  document.querySelectorAll('[data-modes]').forEach(f => f.style.display = f.dataset.modes.split(' ').includes(m) ? '' : 'none');
   const tabs = [...document.querySelectorAll('.tab')];
   tabs.forEach(t => t.classList.toggle('active', t.dataset.m === m));
   const a = tabs.find(t => t.dataset.m === m), ind = $('#tabInd');
@@ -533,7 +563,7 @@ function getSettings() {
 }
 function applySettings(st) {
   const setSel = (el, v) => { if (v != null && [...el.options].some(o => o.value === v)) el.value = v };
-  Object.entries(st.options || {}).forEach(([k, v]) => { const el = document.querySelector(`[data-opt="${k}"]`); if (!el) return; if (el.type === 'range') { el.value = v; el.nextElementSibling.value = v } else setSel(el, v) });
+  Object.entries(st.options || {}).forEach(([k, v]) => { const el = document.querySelector(`[data-opt="${k}"]`); if (!el) return; if (el.type === 'range') { el.value = v; el.nextElementSibling.value = v } else if (el.tagName === 'INPUT') el.value = v; else setSel(el, v) });
   setSel($('#voice'), st.voice); setSel($('#dGender'), st.gender); setSel($('#dEmotion'), st.emotion); setSel($('#savedVoice'), st.saved_voice);
   $('#dDesc').value = st.description || ''; $('#dName').value = st.design_name || ''; $('#normalize').checked = !!st.normalize;
   Object.entries(st.design || {}).forEach(([k, v]) => { const el = document.querySelector(`[data-d="${k}"]`); if (el) { el.value = v; el.nextElementSibling.value = v } });
