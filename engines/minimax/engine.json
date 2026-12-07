@@ -32,7 +32,8 @@
         "speech-02-hd",
         "speech-02-turbo"
       ],
-      "default": "speech-2.8-hd"
+      "default": "speech-2.8-hd",
+      "hint": "2.8 = newest and most natural, supports (laughs)-style tags · 2.6 = supports whisper/fluent emotions · hd = best quality · turbo = faster and cheaper"
     },
     "emotion": {
       "label": "Emotion",
@@ -48,7 +49,8 @@
         "fluent",
         "whisper"
       ],
-      "default": "auto"
+      "default": "auto",
+      "hint": "Forces a tone of voice. Auto lets the model pick from the text. whisper/fluent only work on 2.6 models."
     },
     "language_boost": {
       "label": "Language boost",
@@ -70,7 +72,8 @@
         "Indonesian",
         "none"
       ],
-      "default": "auto"
+      "default": "auto",
+      "hint": "Tells the model which language to expect, improving accents and dialects (e.g. Chinese,Yue for Cantonese). Auto detects it."
     },
     "sound_effect": {
       "label": "Voice effect",
@@ -81,7 +84,8 @@
         "lofi_telephone",
         "robotic"
       ],
-      "default": "none"
+      "default": "none",
+      "hint": "Post-processing effect: echoes, telephone, or robot. None keeps the clean voice."
     },
     "region": {
       "label": "Account region",
@@ -89,14 +93,15 @@
         "global",
         "china"
       ],
-      "default": "global"
+      "default": "global",
+      "hint": "Which MiniMax platform your key belongs to: global (minimax.io) or China (minimaxi.com)."
     },
     "custom_voice_id": {
       "type": "text",
       "label": "Voice ID override (optional)",
       "default": "",
       "placeholder": "any system, cloned or designed voice_id",
-      "hint": "Leave empty to use the voice picked above."
+      "hint": "Paste any voice_id, such as a voice you cloned or designed on the MiniMax website, to use it instead of the list above."
     },
     "speed": {
       "type": "range",
@@ -104,7 +109,8 @@
       "min": 0.5,
       "max": 2,
       "step": 0.05,
-      "default": 1.0
+      "default": 1.0,
+      "hint": "Speaking rate. 1.0 is normal; 0.5 is half speed, 2 is double."
     },
     "vol": {
       "type": "range",
@@ -112,7 +118,8 @@
       "min": 0.1,
       "max": 10,
       "step": 0.1,
-      "default": 1.0
+      "default": 1.0,
+      "hint": "Output loudness. 1.0 is normal; raise it for a louder clip."
     },
     "pitch": {
       "type": "range",
@@ -120,7 +127,8 @@
       "min": -12,
       "max": 12,
       "step": 1,
-      "default": 0
+      "default": 0,
+      "hint": "Raises or lowers the voice in semitones. 0 is the original pitch; ±12 is a full octave."
     },
     "modify_pitch": {
       "type": "range",
@@ -128,7 +136,8 @@
       "min": -100,
       "max": 100,
       "step": 5,
-      "default": 0
+      "default": 0,
+      "hint": "Fine timbre tweak: negative = deeper and heavier, positive = brighter and lighter."
     },
     "modify_intensity": {
       "type": "range",
@@ -136,7 +145,8 @@
       "min": -100,
       "max": 100,
       "step": 5,
-      "default": 0
+      "default": 0,
+      "hint": "Negative = stronger, more forceful delivery; positive = softer, gentler delivery."
     },
     "modify_timbre": {
       "type": "range",
@@ -144,7 +154,8 @@
       "min": -100,
       "max": 100,
       "step": 5,
-      "default": 0
+      "default": 0,
+      "hint": "Negative = fuller, more nasal resonance; positive = crisper, clearer tone."
     }
   },
   "voices": [

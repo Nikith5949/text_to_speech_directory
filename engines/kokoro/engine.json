@@ -1,7 +1,7 @@
 {
   "id": "kokoro",
   "label": "Kokoro-82M",
-  "tagline": "Small, very accurate pronunciation \u00b7 54 voices \u00b7 9 languages",
+  "tagline": "Small, very accurate pronunciation · 54 voices · 9 languages",
   "python": ".venv/bin/python",
   "worker": "worker.py",
   "license": "Apache-2.0",
@@ -19,7 +19,8 @@
     "blend_voice": {
       "label": "Blend with",
       "choices": "voices",
-      "default": "none"
+      "default": "none",
+      "hint": "Mixes a second voice into the main one to create a new voice. None uses the main voice only."
     },
     "speed": {
       "type": "range",
@@ -27,7 +28,8 @@
       "min": 0.5,
       "max": 2.0,
       "step": 0.05,
-      "default": 1.0
+      "default": 1.0,
+      "hint": "Speaking rate. 1.0 is normal."
     },
     "blend": {
       "type": "range",
@@ -36,7 +38,7 @@
       "max": 1,
       "step": 0.05,
       "default": 0.3,
-      "hint": "0 = main voice only, 1 = blend voice only"
+      "hint": "How much of the blend voice to mix in: 0 = main voice only, 1 = blend voice only, 0.3–0.5 = a new in-between voice."
     },
     "sentence_pause": {
       "type": "range",
@@ -44,7 +46,8 @@
       "min": 0,
       "max": 1.5,
       "step": 0.05,
-      "default": 0.25
+      "default": 0.25,
+      "hint": "Silence inserted between sentences, in seconds. Raise for slower, clearer narration."
     }
   },
   "voices": [
@@ -108,272 +111,272 @@
     "af_alloy": {
       "gender": "female",
       "language": "American English",
-      "summary": "American English \u00b7 female"
+      "summary": "American English · female"
     },
     "af_aoede": {
       "gender": "female",
       "language": "American English",
-      "summary": "American English \u00b7 female"
+      "summary": "American English · female"
     },
     "af_bella": {
       "gender": "female",
       "language": "American English",
-      "summary": "American English \u00b7 female"
+      "summary": "American English · female"
     },
     "af_heart": {
       "gender": "female",
       "language": "American English",
-      "summary": "American English \u00b7 female"
+      "summary": "American English · female"
     },
     "af_jessica": {
       "gender": "female",
       "language": "American English",
-      "summary": "American English \u00b7 female"
+      "summary": "American English · female"
     },
     "af_kore": {
       "gender": "female",
       "language": "American English",
-      "summary": "American English \u00b7 female"
+      "summary": "American English · female"
     },
     "af_nicole": {
       "gender": "female",
       "language": "American English",
-      "summary": "American English \u00b7 female"
+      "summary": "American English · female"
     },
     "af_nova": {
       "gender": "female",
       "language": "American English",
-      "summary": "American English \u00b7 female"
+      "summary": "American English · female"
     },
     "af_river": {
       "gender": "female",
       "language": "American English",
-      "summary": "American English \u00b7 female"
+      "summary": "American English · female"
     },
     "af_sarah": {
       "gender": "female",
       "language": "American English",
-      "summary": "American English \u00b7 female"
+      "summary": "American English · female"
     },
     "af_sky": {
       "gender": "female",
       "language": "American English",
-      "summary": "American English \u00b7 female"
+      "summary": "American English · female"
     },
     "am_adam": {
       "gender": "male",
       "language": "American English",
-      "summary": "American English \u00b7 male"
+      "summary": "American English · male"
     },
     "am_echo": {
       "gender": "male",
       "language": "American English",
-      "summary": "American English \u00b7 male"
+      "summary": "American English · male"
     },
     "am_eric": {
       "gender": "male",
       "language": "American English",
-      "summary": "American English \u00b7 male"
+      "summary": "American English · male"
     },
     "am_fenrir": {
       "gender": "male",
       "language": "American English",
-      "summary": "American English \u00b7 male"
+      "summary": "American English · male"
     },
     "am_liam": {
       "gender": "male",
       "language": "American English",
-      "summary": "American English \u00b7 male"
+      "summary": "American English · male"
     },
     "am_michael": {
       "gender": "male",
       "language": "American English",
-      "summary": "American English \u00b7 male"
+      "summary": "American English · male"
     },
     "am_onyx": {
       "gender": "male",
       "language": "American English",
-      "summary": "American English \u00b7 male"
+      "summary": "American English · male"
     },
     "am_puck": {
       "gender": "male",
       "language": "American English",
-      "summary": "American English \u00b7 male"
+      "summary": "American English · male"
     },
     "am_santa": {
       "gender": "male",
       "language": "American English",
-      "summary": "American English \u00b7 male"
+      "summary": "American English · male"
     },
     "bf_alice": {
       "gender": "female",
       "language": "British English",
-      "summary": "British English \u00b7 female"
+      "summary": "British English · female"
     },
     "bf_emma": {
       "gender": "female",
       "language": "British English",
-      "summary": "British English \u00b7 female"
+      "summary": "British English · female"
     },
     "bf_isabella": {
       "gender": "female",
       "language": "British English",
-      "summary": "British English \u00b7 female"
+      "summary": "British English · female"
     },
     "bf_lily": {
       "gender": "female",
       "language": "British English",
-      "summary": "British English \u00b7 female"
+      "summary": "British English · female"
     },
     "bm_daniel": {
       "gender": "male",
       "language": "British English",
-      "summary": "British English \u00b7 male"
+      "summary": "British English · male"
     },
     "bm_fable": {
       "gender": "male",
       "language": "British English",
-      "summary": "British English \u00b7 male"
+      "summary": "British English · male"
     },
     "bm_george": {
       "gender": "male",
       "language": "British English",
-      "summary": "British English \u00b7 male"
+      "summary": "British English · male"
     },
     "bm_lewis": {
       "gender": "male",
       "language": "British English",
-      "summary": "British English \u00b7 male"
+      "summary": "British English · male"
     },
     "ef_dora": {
       "gender": "female",
       "language": "Spanish",
-      "summary": "Spanish \u00b7 female"
+      "summary": "Spanish · female"
     },
     "em_alex": {
       "gender": "male",
       "language": "Spanish",
-      "summary": "Spanish \u00b7 male"
+      "summary": "Spanish · male"
     },
     "em_santa": {
       "gender": "male",
       "language": "Spanish",
-      "summary": "Spanish \u00b7 male"
+      "summary": "Spanish · male"
     },
     "ff_siwis": {
       "gender": "female",
       "language": "French",
-      "summary": "French \u00b7 female"
+      "summary": "French · female"
     },
     "hf_alpha": {
       "gender": "female",
       "language": "Hindi",
-      "summary": "Hindi \u00b7 female"
+      "summary": "Hindi · female"
     },
     "hf_beta": {
       "gender": "female",
       "language": "Hindi",
-      "summary": "Hindi \u00b7 female"
+      "summary": "Hindi · female"
     },
     "hm_omega": {
       "gender": "male",
       "language": "Hindi",
-      "summary": "Hindi \u00b7 male"
+      "summary": "Hindi · male"
     },
     "hm_psi": {
       "gender": "male",
       "language": "Hindi",
-      "summary": "Hindi \u00b7 male"
+      "summary": "Hindi · male"
     },
     "if_sara": {
       "gender": "female",
       "language": "Italian",
-      "summary": "Italian \u00b7 female"
+      "summary": "Italian · female"
     },
     "im_nicola": {
       "gender": "male",
       "language": "Italian",
-      "summary": "Italian \u00b7 male"
+      "summary": "Italian · male"
     },
     "jf_alpha": {
       "gender": "female",
       "language": "Japanese",
-      "summary": "Japanese \u00b7 female"
+      "summary": "Japanese · female"
     },
     "jf_gongitsune": {
       "gender": "female",
       "language": "Japanese",
-      "summary": "Japanese \u00b7 female"
+      "summary": "Japanese · female"
     },
     "jf_nezumi": {
       "gender": "female",
       "language": "Japanese",
-      "summary": "Japanese \u00b7 female"
+      "summary": "Japanese · female"
     },
     "jf_tebukuro": {
       "gender": "female",
       "language": "Japanese",
-      "summary": "Japanese \u00b7 female"
+      "summary": "Japanese · female"
     },
     "jm_kumo": {
       "gender": "male",
       "language": "Japanese",
-      "summary": "Japanese \u00b7 male"
+      "summary": "Japanese · male"
     },
     "pf_dora": {
       "gender": "female",
       "language": "Portuguese (BR)",
-      "summary": "Portuguese (BR) \u00b7 female"
+      "summary": "Portuguese (BR) · female"
     },
     "pm_alex": {
       "gender": "male",
       "language": "Portuguese (BR)",
-      "summary": "Portuguese (BR) \u00b7 male"
+      "summary": "Portuguese (BR) · male"
     },
     "pm_santa": {
       "gender": "male",
       "language": "Portuguese (BR)",
-      "summary": "Portuguese (BR) \u00b7 male"
+      "summary": "Portuguese (BR) · male"
     },
     "zf_xiaobei": {
       "gender": "female",
       "language": "Mandarin",
-      "summary": "Mandarin \u00b7 female"
+      "summary": "Mandarin · female"
     },
     "zf_xiaoni": {
       "gender": "female",
       "language": "Mandarin",
-      "summary": "Mandarin \u00b7 female"
+      "summary": "Mandarin · female"
     },
     "zf_xiaoxiao": {
       "gender": "female",
       "language": "Mandarin",
-      "summary": "Mandarin \u00b7 female"
+      "summary": "Mandarin · female"
     },
     "zf_xiaoyi": {
       "gender": "female",
       "language": "Mandarin",
-      "summary": "Mandarin \u00b7 female"
+      "summary": "Mandarin · female"
     },
     "zm_yunjian": {
       "gender": "male",
       "language": "Mandarin",
-      "summary": "Mandarin \u00b7 male"
+      "summary": "Mandarin · male"
     },
     "zm_yunxi": {
       "gender": "male",
       "language": "Mandarin",
-      "summary": "Mandarin \u00b7 male"
+      "summary": "Mandarin · male"
     },
     "zm_yunxia": {
       "gender": "male",
       "language": "Mandarin",
-      "summary": "Mandarin \u00b7 male"
+      "summary": "Mandarin · male"
     },
     "zm_yunyang": {
       "gender": "male",
       "language": "Mandarin",
-      "summary": "Mandarin \u00b7 male"
+      "summary": "Mandarin · male"
     }
   }
 }

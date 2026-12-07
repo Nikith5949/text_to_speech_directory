@@ -1,7 +1,7 @@
 {
   "id": "velvetvoice",
   "label": "VelvetVoice",
-  "tagline": "Lightweight 1-step flow-matching TTS \u00b7 clone \u00b7 voice design",
+  "tagline": "Lightweight 1-step flow-matching TTS · clone · voice design",
   "python": ".venv/bin/python",
   "worker": "worker.py",
   "sample_rate_note": "24 kHz",
@@ -23,7 +23,8 @@
         "small",
         "mini"
       ],
-      "default": "small"
+      "default": "small",
+      "hint": "small = better quality. mini = smaller and faster, slightly less natural."
     }
   },
   "voices": [
@@ -95,7 +96,7 @@
       "pitch_range_st": 6.7,
       "words_per_sec": 4.14,
       "brightness_hz": 2259,
-      "summary": "mid \u00b7 natural \u00b7 faster \u00b7 crisp"
+      "summary": "mid · natural · faster · crisp"
     },
     "anna": {
       "gender": "female",
@@ -103,7 +104,7 @@
       "pitch_range_st": 4.7,
       "words_per_sec": 3.69,
       "brightness_hz": 2049,
-      "summary": "mid \u00b7 natural \u00b7 average pace \u00b7 neutral tone"
+      "summary": "mid · natural · average pace · neutral tone"
     },
     "azelma": {
       "gender": "female",
@@ -111,7 +112,7 @@
       "pitch_range_st": 3.0,
       "words_per_sec": 3.69,
       "brightness_hz": 2541,
-      "summary": "mid \u00b7 flat \u00b7 average pace \u00b7 crisp"
+      "summary": "mid · flat · average pace · crisp"
     },
     "bill_boerst": {
       "gender": "male",
@@ -119,7 +120,7 @@
       "pitch_range_st": 5.8,
       "words_per_sec": 3.69,
       "brightness_hz": 1628,
-      "summary": "mid \u00b7 natural \u00b7 average pace \u00b7 warm"
+      "summary": "mid · natural · average pace · warm"
     },
     "caro_davy": {
       "gender": "female",
@@ -127,7 +128,7 @@
       "pitch_range_st": 8.9,
       "words_per_sec": 3.42,
       "brightness_hz": 1953,
-      "summary": "low \u00b7 lively \u00b7 slower \u00b7 neutral tone"
+      "summary": "low · lively · slower · neutral tone"
     },
     "charles": {
       "gender": "male",
@@ -135,7 +136,7 @@
       "pitch_range_st": 4.8,
       "words_per_sec": 3.68,
       "brightness_hz": 2229,
-      "summary": "deep \u00b7 natural \u00b7 slower \u00b7 crisp"
+      "summary": "deep · natural · slower · crisp"
     },
     "cosette": {
       "gender": "female",
@@ -143,7 +144,7 @@
       "pitch_range_st": 4.4,
       "words_per_sec": 4.31,
       "brightness_hz": 1856,
-      "summary": "high \u00b7 natural \u00b7 faster \u00b7 warm"
+      "summary": "high · natural · faster · warm"
     },
     "daan": {
       "gender": "male",
@@ -151,7 +152,7 @@
       "pitch_range_st": 5.7,
       "words_per_sec": 3.8,
       "brightness_hz": 1933,
-      "summary": "deep \u00b7 natural \u00b7 average pace \u00b7 neutral tone"
+      "summary": "deep · natural · average pace · neutral tone"
     },
     "eponine": {
       "gender": "androgynous",
@@ -159,7 +160,7 @@
       "pitch_range_st": 5.2,
       "words_per_sec": 3.48,
       "brightness_hz": 2421,
-      "summary": "low \u00b7 natural \u00b7 slower \u00b7 crisp"
+      "summary": "low · natural · slower · crisp"
     },
     "estelle": {
       "gender": "female",
@@ -167,7 +168,7 @@
       "pitch_range_st": 3.1,
       "words_per_sec": 4.07,
       "brightness_hz": 1985,
-      "summary": "high \u00b7 flat \u00b7 faster \u00b7 neutral tone"
+      "summary": "high · flat · faster · neutral tone"
     },
     "eve": {
       "gender": "female",
@@ -175,7 +176,7 @@
       "pitch_range_st": 5.1,
       "words_per_sec": 3.78,
       "brightness_hz": 2053,
-      "summary": "mid \u00b7 natural \u00b7 average pace \u00b7 neutral tone"
+      "summary": "mid · natural · average pace · neutral tone"
     },
     "fantine": {
       "gender": "female",
@@ -183,7 +184,7 @@
       "pitch_range_st": 3.8,
       "words_per_sec": 3.77,
       "brightness_hz": 2064,
-      "summary": "mid \u00b7 flat \u00b7 average pace \u00b7 neutral tone"
+      "summary": "mid · flat · average pace · neutral tone"
     },
     "george": {
       "gender": "male",
@@ -191,7 +192,7 @@
       "pitch_range_st": 6.5,
       "words_per_sec": 3.98,
       "brightness_hz": 1994,
-      "summary": "low \u00b7 natural \u00b7 faster \u00b7 neutral tone"
+      "summary": "low · natural · faster · neutral tone"
     },
     "giovanni": {
       "gender": "male",
@@ -199,7 +200,7 @@
       "pitch_range_st": 11.0,
       "words_per_sec": 4.09,
       "brightness_hz": 2108,
-      "summary": "low \u00b7 lively \u00b7 faster \u00b7 neutral tone"
+      "summary": "low · lively · faster · neutral tone"
     },
     "jane": {
       "gender": "female",
@@ -207,7 +208,7 @@
       "pitch_range_st": 4.8,
       "words_per_sec": 3.35,
       "brightness_hz": 2259,
-      "summary": "mid \u00b7 natural \u00b7 slower \u00b7 crisp"
+      "summary": "mid · natural · slower · crisp"
     },
     "javert": {
       "gender": "male",
@@ -215,7 +216,7 @@
       "pitch_range_st": 12.0,
       "words_per_sec": 3.31,
       "brightness_hz": 2725,
-      "summary": "deep \u00b7 lively \u00b7 slower \u00b7 crisp"
+      "summary": "deep · lively · slower · crisp"
     },
     "jean": {
       "gender": "male",
@@ -223,7 +224,7 @@
       "pitch_range_st": 4.4,
       "words_per_sec": 4.52,
       "brightness_hz": 1762,
-      "summary": "low \u00b7 natural \u00b7 faster \u00b7 warm"
+      "summary": "low · natural · faster · warm"
     },
     "juergen": {
       "gender": "male",
@@ -231,7 +232,7 @@
       "pitch_range_st": 4.1,
       "words_per_sec": 3.88,
       "brightness_hz": 1876,
-      "summary": "deep \u00b7 natural \u00b7 average pace \u00b7 warm"
+      "summary": "deep · natural · average pace · warm"
     },
     "lola": {
       "gender": "female",
@@ -239,7 +240,7 @@
       "pitch_range_st": 3.3,
       "words_per_sec": 3.85,
       "brightness_hz": 1623,
-      "summary": "high \u00b7 flat \u00b7 average pace \u00b7 warm"
+      "summary": "high · flat · average pace · warm"
     },
     "marius": {
       "gender": "male",
@@ -247,7 +248,7 @@
       "pitch_range_st": 12.0,
       "words_per_sec": 4.33,
       "brightness_hz": 1815,
-      "summary": "low \u00b7 lively \u00b7 faster \u00b7 warm"
+      "summary": "low · lively · faster · warm"
     },
     "mary": {
       "gender": "female",
@@ -255,7 +256,7 @@
       "pitch_range_st": 5.2,
       "words_per_sec": 3.72,
       "brightness_hz": 1859,
-      "summary": "mid \u00b7 natural \u00b7 average pace \u00b7 warm"
+      "summary": "mid · natural · average pace · warm"
     },
     "michael": {
       "gender": "male",
@@ -263,7 +264,7 @@
       "pitch_range_st": 3.6,
       "words_per_sec": 4.13,
       "brightness_hz": 2904,
-      "summary": "deep \u00b7 flat \u00b7 faster \u00b7 crisp"
+      "summary": "deep · flat · faster · crisp"
     },
     "paul": {
       "gender": "male",
@@ -271,7 +272,7 @@
       "pitch_range_st": 2.7,
       "words_per_sec": 3.69,
       "brightness_hz": 2130,
-      "summary": "low \u00b7 flat \u00b7 average pace \u00b7 neutral tone"
+      "summary": "low · flat · average pace · neutral tone"
     },
     "peter_yearsley": {
       "gender": "male",
@@ -279,7 +280,7 @@
       "pitch_range_st": 10.6,
       "words_per_sec": 3.92,
       "brightness_hz": 1931,
-      "summary": "deep \u00b7 lively \u00b7 average pace \u00b7 warm"
+      "summary": "deep · lively · average pace · warm"
     },
     "rafael": {
       "gender": "female",
@@ -287,7 +288,7 @@
       "pitch_range_st": 4.8,
       "words_per_sec": 4.78,
       "brightness_hz": 1867,
-      "summary": "low \u00b7 natural \u00b7 faster \u00b7 warm"
+      "summary": "low · natural · faster · warm"
     },
     "stuart_bell": {
       "gender": "male",
@@ -295,7 +296,7 @@
       "pitch_range_st": 11.9,
       "words_per_sec": 3.42,
       "brightness_hz": 2738,
-      "summary": "mid \u00b7 lively \u00b7 slower \u00b7 crisp"
+      "summary": "mid · lively · slower · crisp"
     },
     "vera": {
       "gender": "female",
@@ -303,7 +304,16 @@
       "pitch_range_st": 2.8,
       "words_per_sec": 3.69,
       "brightness_hz": 2750,
-      "summary": "mid \u00b7 flat \u00b7 average pace \u00b7 crisp"
+      "summary": "mid · flat · average pace · crisp"
     }
+  },
+  "design_help": {
+    "description": "Describe the voice in plain words; the model invents a matching voice.",
+    "gender": "Pushes the designed voice towards male or female.",
+    "emotion": "Adds an emotion to the designed voice.",
+    "speed": "Speaking rate of the designed voice. 1.0 is normal.",
+    "pitch": "Raises or lowers the designed voice's pitch.",
+    "emotion_strength": "How strongly the chosen emotion comes through. 0 = none, 2 = very strong.",
+    "gender_strength": "How strongly the chosen gender is applied. 0 = ignore, 1 = full."
   }
 }

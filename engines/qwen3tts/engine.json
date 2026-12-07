@@ -26,7 +26,8 @@
       "modes": [
         "preset",
         "clone"
-      ]
+      ],
+      "hint": "0.6B = faster, lighter. 1.7B = better quality and expressiveness, about 3× slower on CPU (downloads ~4 GB on first use)."
     },
     "language": {
       "label": "Language",
@@ -43,7 +44,8 @@
         "Spanish",
         "Italian"
       ],
-      "default": "Auto"
+      "default": "Auto",
+      "hint": "Language of the text. Auto detects it; set it explicitly for mixed or short text. Any speaker can speak any language."
     },
     "clone_mode": {
       "label": "Clone using",
@@ -54,7 +56,8 @@
       "default": "auto",
       "modes": [
         "clone"
-      ]
+      ],
+      "hint": "Auto uses the reference audio + transcript for the closest match. Speaker embedding only copies the overall voice and needs no transcript, but is less exact."
     },
     "instruct": {
       "type": "text",
@@ -64,7 +67,7 @@
       "modes": [
         "preset"
       ],
-      "hint": "Natural-language direction for emotion, tone and pace."
+      "hint": "Tell the speaker how to say it in plain words: emotion, tone, pace or style (English or Chinese). Leave empty for a neutral read."
     },
     "ref_text": {
       "type": "text",
@@ -74,13 +77,14 @@
       "modes": [
         "clone"
       ],
-      "hint": "Best quality. Leave empty to clone from the speaker embedding only."
+      "hint": "The exact words spoken in the reference clip. Giving it makes the clone much more accurate; leave empty to use the speaker embedding only."
     },
     "seed": {
       "type": "text",
       "label": "Seed (optional)",
       "default": "",
-      "placeholder": "e.g. 42 for a repeatable take"
+      "placeholder": "e.g. 42 for a repeatable take",
+      "hint": "Same seed + same text + same settings repeats the same take. Leave empty for a different take each time."
     },
     "temperature": {
       "type": "range",
@@ -89,7 +93,7 @@
       "max": 1.5,
       "step": 0.05,
       "default": 0.9,
-      "hint": "Higher = more varied delivery"
+      "hint": "Randomness of the main speech model. Higher = more lively and varied, lower = flatter and more consistent."
     },
     "top_p": {
       "type": "range",
@@ -97,7 +101,8 @@
       "min": 0.1,
       "max": 1.0,
       "step": 0.05,
-      "default": 1.0
+      "default": 1.0,
+      "hint": "Only samples from the most likely tokens whose probabilities add up to this value. 1.0 = no cut-off; lower = safer, less varied."
     },
     "top_k": {
       "type": "range",
@@ -105,7 +110,8 @@
       "min": 1,
       "max": 100,
       "step": 1,
-      "default": 50
+      "default": 50,
+      "hint": "Only picks among this many most likely tokens at each step. Lower = more predictable, higher = more variety."
     },
     "repetition_penalty": {
       "type": "range",
@@ -113,7 +119,8 @@
       "min": 1.0,
       "max": 1.5,
       "step": 0.01,
-      "default": 1.05
+      "default": 1.05,
+      "hint": "Discourages repeating the same sounds or words. Raise slightly if the voice loops or stutters."
     },
     "subtalker_temperature": {
       "type": "range",
@@ -122,7 +129,7 @@
       "max": 1.5,
       "step": 0.05,
       "default": 0.9,
-      "hint": "Acoustic detail sampling"
+      "hint": "Randomness of the second-stage model that adds fine acoustic detail (breath, texture). Lower = cleaner, higher = more natural variation."
     },
     "subtalker_top_p": {
       "type": "range",
@@ -130,7 +137,8 @@
       "min": 0.1,
       "max": 1.0,
       "step": 0.05,
-      "default": 1.0
+      "default": 1.0,
+      "hint": "Top-p cut-off for the fine-detail model. Same idea as Top-p, applied to acoustic detail."
     },
     "subtalker_top_k": {
       "type": "range",
@@ -138,7 +146,8 @@
       "min": 1,
       "max": 100,
       "step": 1,
-      "default": 50
+      "default": 50,
+      "hint": "Top-k cut-off for the fine-detail model. Same idea as Top-k, applied to acoustic detail."
     },
     "max_new_tokens": {
       "type": "range",
@@ -147,7 +156,7 @@
       "max": 8192,
       "step": 256,
       "default": 2048,
-      "hint": "12 tokens ≈ 1 second of audio"
+      "hint": "Upper limit on clip length (12 tokens ≈ 1 second, so 2048 ≈ 170 s). Raise for very long text; it doesn't make short text longer."
     }
   },
   "voices": [
@@ -212,5 +221,8 @@
   "design": {
     "placeholder": "e.g. Male, 30s, deep calm narrator voice with a slight British accent"
   },
-  "clone_hint": "A clean 3–10 second clip. Add its transcript below for the best match."
+  "clone_hint": "A clean 3–10 second clip. Add its transcript below for the best match.",
+  "design_help": {
+    "description": "Describe the voice in plain words: gender, age, pitch, accent, tone, personality. More detail gives a closer match. Uses the 1.7B VoiceDesign model (~4 GB download on first use)."
+  }
 }

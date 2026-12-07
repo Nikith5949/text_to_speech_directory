@@ -118,26 +118,29 @@ _jobs: dict[str, dict] = {}
 _size_cache: dict[str, tuple[float, int]] = {}
 
 
-def _size_mb_cached(d: Path, ttl=60):
-    """Walking big venvs takes seconds on Windows; the Models list only needs a recent figure."""
+def _sizes_cached(d: Path, ttl=60):
+    """(weights MB, python env MB). Walking big venvs takes seconds on Windows, so keep a recent figure."""
     hit = _size_cache.get(d.name)
     if hit and time.time() - hit[0] < ttl and not (d / ".installing").exists():
         return hit[1]
-    mb = _size_mb(d)
-    _size_cache[d.name] = (time.time(), mb)
-    return mb
+    sizes = (_dir_mb(d / "models"), _dir_mb(d / ".venv"))
+    _size_cache[d.name] = (time.time(), sizes)
+    return sizes
+
+
+def _dir_mb(path: Path):
+    total = 0
+    for root, _, files in os.walk(path):
+        for f in files:
+            try:
+                total += os.lstat(os.path.join(root, f)).st_size
+            except OSError:
+                pass
+    return round(total / 1e6)
 
 
 def _size_mb(d: Path):
-    total = 0
-    for sub in (".venv", "models"):
-        for root, _, files in os.walk(d / sub):
-            for f in files:
-                try:
-                    total += os.lstat(os.path.join(root, f)).st_size
-                except OSError:
-                    pass
-    return round(total / 1e6)
+    return _dir_mb(d / ".venv") + _dir_mb(d / "models")
 
 
 def _stop_worker(eid):
@@ -206,7 +209,8 @@ def engines():
     for eid, m in ms.items():
         m["loaded"] = eid in _workers and _workers[eid].alive()
         m["job"] = _jobs.get(eid, {}).get("state")
-        m["size_mb"] = _size_mb_cached(ENGINES / eid)
+        m["models_mb"], m["env_mb"] = _sizes_cached(ENGINES / eid)
+        m["size_mb"] = m["models_mb"] + m["env_mb"]
         m["saved_voices"] = sorted(p.stem for p in (VOICES / eid).glob("*.wav")) if (VOICES / eid).exists() else []
         if m.get("api_key"):
             m["has_key"] = bool(api_key(m))

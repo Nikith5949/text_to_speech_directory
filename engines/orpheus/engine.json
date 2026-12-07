@@ -1,7 +1,7 @@
 {
   "id": "orpheus",
   "label": "Orpheus 3B",
-  "tagline": "Expressive LLM-based TTS \u00b7 inline emotes like <laugh> <sigh> \u00b7 slow on CPU",
+  "tagline": "Expressive LLM-based TTS · inline emotes like <laugh> <sigh> · slow on CPU",
   "python": ".venv/bin/python",
   "worker": "worker.py",
   "license": "Apache-2.0",
@@ -23,7 +23,7 @@
       "max": 1.2,
       "step": 0.05,
       "default": 0.6,
-      "hint": "Higher = more varied delivery, lower = steadier"
+      "hint": "Randomness of the delivery. Higher = more varied and emotional but can ramble; lower = steadier and more predictable."
     },
     "top_p": {
       "type": "range",
@@ -31,7 +31,8 @@
       "min": 0.5,
       "max": 1.0,
       "step": 0.05,
-      "default": 0.9
+      "default": 0.9,
+      "hint": "Only samples from the most likely sounds whose probabilities add up to this value. Lower = safer and more consistent, higher = more variety."
     },
     "repetition_penalty": {
       "type": "range",
@@ -40,7 +41,7 @@
       "max": 1.5,
       "step": 0.05,
       "default": 1.1,
-      "hint": "Must stay \u2265 1.1 for stable output; higher speaks faster"
+      "hint": "Discourages repeating the same sounds. Keep at 1.1 or above for stable output; higher also speaks faster."
     }
   },
   "voices": [
@@ -58,42 +59,42 @@
     "tara": {
       "gender": "female",
       "language": "English",
-      "summary": "English \u00b7 female"
+      "summary": "English · female"
     },
     "leah": {
       "gender": "female",
       "language": "English",
-      "summary": "English \u00b7 female"
+      "summary": "English · female"
     },
     "jess": {
       "gender": "female",
       "language": "English",
-      "summary": "English \u00b7 female"
+      "summary": "English · female"
     },
     "mia": {
       "gender": "female",
       "language": "English",
-      "summary": "English \u00b7 female"
+      "summary": "English · female"
     },
     "zoe": {
       "gender": "female",
       "language": "English",
-      "summary": "English \u00b7 female"
+      "summary": "English · female"
     },
     "leo": {
       "gender": "male",
       "language": "English",
-      "summary": "English \u00b7 male"
+      "summary": "English · male"
     },
     "dan": {
       "gender": "male",
       "language": "English",
-      "summary": "English \u00b7 male"
+      "summary": "English · male"
     },
     "zac": {
       "gender": "male",
       "language": "English",
-      "summary": "English \u00b7 male"
+      "summary": "English · male"
     }
   },
   "emotes": [
@@ -134,5 +135,5 @@
       "label": "Yawn"
     }
   ],
-  "emote_hint": "Put a tag where it should happen, e.g. \u201cThat's hilarious <laugh> I can't believe it.\u201d"
+  "emote_hint": "Put a tag where it should happen, e.g. “That's hilarious <laugh> I can't believe it.”"
 }

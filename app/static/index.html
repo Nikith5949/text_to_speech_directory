@@ -63,6 +63,9 @@ textarea{min-height:170px;resize:vertical;line-height:1.55}
 .emote-bar.show{display:block}
 .emote-toggle{border:1px dashed var(--line);background:none;border-radius:99px;padding:5px 12px;font-size:12.5px;cursor:pointer;color:var(--muted);transition:.2s}
 .emote-toggle:hover,.emote-toggle.open{border-color:var(--accent);color:var(--accent)}
+.mgr-total{display:flex;flex-direction:column;gap:2px;margin:12px 0 4px;padding:10px 12px;border-radius:10px;background:rgba(139,123,255,.1);border:1px solid rgba(139,123,255,.25);font-size:13px}
+.mgr-total span{opacity:.75;font-size:12px}
+.tg.sz{margin-top:2px;font-size:11.5px}.tg.sz b{font-weight:600}
 .emotes{display:none;flex-wrap:wrap;gap:6px;margin-top:10px;animation:fade .25s ease}
 .emotes.show{display:flex}
 .emote{border:1px solid var(--line);background:var(--panel2);border-radius:99px;padding:5px 11px;font-size:12.5px;cursor:pointer;transition:.15s}
@@ -175,10 +178,10 @@ textarea{min-height:170px;resize:vertical;line-height:1.55}
 
       <div class="pane" data-pane="design">
         <div class="field"><p class="label">Describe the voice</p>
-          <input type="text" id="dDesc" placeholder="e.g. A wise old wizard telling a story"></div>
+          <input type="text" id="dDesc" placeholder="e.g. A wise old wizard telling a story"><div class="hint" id="dDescHint"></div></div>
         <div class="row" id="dGE">
-          <div class="field"><p class="label">Gender</p><select id="dGender"><option value="">Any</option><option>female</option><option>male</option></select></div>
-          <div class="field"><p class="label">Emotion</p><select id="dEmotion"><option value="">Neutral</option></select></div>
+          <div class="field"><p class="label">Gender</p><select id="dGender"><option value="">Any</option><option>female</option><option>male</option></select><div class="hint" id="dGenderHint"></div></div>
+          <div class="field"><p class="label">Emotion</p><select id="dEmotion"><option value="">Neutral</option></select><div class="hint" id="dEmotionHint"></div></div>
         </div>
         <div class="row" id="dSliders"></div>
         <div class="field"><p class="label">Save voice as (optional)</p><input type="text" id="dName" placeholder="wizard"></div>
@@ -208,7 +211,7 @@ textarea{min-height:170px;resize:vertical;line-height:1.55}
         <div class="hint" id="emoteHint" style="display:none"></div>
       </div>
       <div class="foot">
-        <label class="check" id="normWrap"><input type="checkbox" id="normalize"> Normalize numbers & symbols</label>
+        <label class="check" id="normWrap" title="Rewrites numbers, dates and symbols as words before speaking (e.g. “3.5 km” → “three point five kilometres”)"><input type="checkbox" id="normalize"> Normalize numbers & symbols</label>
         <span class="count" id="count"></span>
         <button class="go" id="go"><span class="spin"></span><span id="goLbl">Generate</span></button>
       </div>
@@ -224,7 +227,7 @@ textarea{min-height:170px;resize:vertical;line-height:1.55}
 <div class="toast" id="toast"></div>
 <div class="mgr-bg" id="mgrBg"><div class="mgr"><div style="display:flex;align-items:center"><div><h3>Models</h3>
   <div class="tg">Install or remove engines. Removing deletes the engine's Python env and downloaded weights; your clips, saved voices and snapshots stay.</div></div>
-  <button class="b" id="closeMgr" style="margin-left:auto;align-self:flex-start">Close</button></div><div id="mgrList"></div></div></div>
+  <button class="b" id="closeMgr" style="margin-left:auto;align-self:flex-start">Close</button></div><div class="mgr-total" id="mgrTotal"></div><div id="mgrList"></div></div></div>
 <div class="modal-bg" id="modal"><div class="modal"><h3 id="mTitle"></h3><p id="mMsg"></p>
   <input type="text" id="mInput"><div class="acts"><button class="btn" id="mCancel">Cancel</button><button class="ok" id="mOk">OK</button></div></div></div>
 
@@ -260,20 +263,23 @@ async function api(url, opts) {
 
 // ---- Models manager ----
 const openLogs = new Set(); let mgrTimer = null;
+const fmtMB = mb => mb >= 1000 ? (mb/1000).toFixed(1) + ' GB' : mb + ' MB';
 async function renderMgr() {
   const list = await api('/api/engines');
   const logs = {};
   await Promise.all(list.filter(e => e.job === 'running' || openLogs.has(e.id)).map(async e => logs[e.id] = (await api(`/api/engines/${e.id}/install`)).log));
   $('#mgrList').innerHTML = list.map(e => {
     const run = e.job === 'running';
-    const st = run ? '<span class="st run">installing…</span>' : e.installed ? `<span class="st ok">installed · ${e.size_mb >= 1000 ? (e.size_mb/1000).toFixed(1)+' GB' : e.size_mb+' MB'}</span>`
+    const st = run ? '<span class="st run">installing…</span>' : e.installed ? `<span class="st ok">installed · ${e.api_key ? (e.has_key ? 'cloud · key set' : 'cloud · needs key') : fmtMB(e.size_mb)}</span>`
       : e.job === 'failed' ? '<span class="st bad">install failed</span>' : '<span class="st">not installed</span>';
     const keyBtn = e.api_key ? `<button class="b ${e.has_key ? '' : 'pri'}" data-key="${e.id}">${e.has_key ? 'API key ✓' : 'Set API key'}</button>` : '';
     const btns = run ? '' : keyBtn + (e.installed ? `<button class="b" data-reinstall="${e.id}">Reinstall</button><button class="b del" data-remove="${e.id}">Remove</button>`
       : `<button class="b pri" data-install="${e.id}">Install</button>${e.size_mb ? `<button class="b del" data-remove="${e.id}">Delete files</button>` : ''}`);
     return `<div class="row"><div class="rt"><span class="nm">${e.label}</span>${st}<div class="acts2">${btns}<button class="b" data-log="${e.id}">${openLogs.has(e.id)||run?'Hide log':'Log'}</button></div></div>
-      <div class="tg">${e.tagline || ''}</div>${(run || openLogs.has(e.id)) ? `<pre>${(logs[e.id] || 'no log yet').replace(/[<&]/g, c => c === '<' ? '&lt;' : '&amp;')}</pre>` : ''}</div>`;
+      <div class="tg">${e.tagline || ''}</div>${e.size_mb ? `<div class="tg sz">Model weights <b>${fmtMB(e.models_mb)}</b> · Python env <b>${fmtMB(e.env_mb)}</b>${e.api_key ? ' · runs in the cloud, nothing to download' : ''}</div>` : ''}${(run || openLogs.has(e.id)) ? `<pre>${(logs[e.id] || 'no log yet').replace(/[<&]/g, c => c === '<' ? '&lt;' : '&amp;')}</pre>` : ''}</div>`;
   }).join('');
+  const sum = k => list.reduce((a, e) => a + (e[k] || 0), 0);
+  $('#mgrTotal').innerHTML = `<b>Total on disk: ${fmtMB(sum('size_mb'))}</b><span>model weights ${fmtMB(sum('models_mb'))} · Python envs ${fmtMB(sum('env_mb'))} · ${list.filter(e => e.installed).length} of ${list.length} models installed</span>`;
   $('#mgrList').querySelectorAll('pre').forEach(p => p.scrollTop = p.scrollHeight);
   const busy = list.some(e => e.job === 'running');
   clearTimeout(mgrTimer);
@@ -327,6 +333,7 @@ function renderMeta() {
   const L = eng.links || {};
   $('#engineMeta').innerHTML = `<span>${eng.tagline || ''}</span>
     ${L.repo ? `<a href="${L.repo}" target="_blank">repo</a>` : ''}${L.model ? `<a href="${L.model}" target="_blank">weights</a>` : ''}
+    ${eng.size_mb ? `<span class="pill" title="Model weights ${fmtMB(eng.models_mb)} + Python env ${fmtMB(eng.env_mb)}">${fmtMB(eng.size_mb)} on disk</span>` : ''}
     <span class="pill ${eng.loaded?'on':''}">${eng.loaded ? '● warm' : '○ loads on first run'}</span>`;
 }
 function renderSaved(select) {
@@ -354,7 +361,7 @@ function pickEngine() {
   const md = o => o.modes ? ` data-modes="${o.modes.join(' ')}"` : '';
   const esc = s => String(s ?? '').replace(/[&"<]/g, c => ({'&':'&amp;','"':'&quot;','<':'&lt;'})[c]);
   $('#optFields').innerHTML = ents.filter(([, o]) => !o.type).map(([k, o]) =>
-    `<div class="field"${md(o)}><p class="label">${o.label}</p><select data-opt="${k}">${(o.choices === 'voices' ? ['none', ...eng.voices] : o.choices).map(c => `<option ${c===o.default?'selected':''}>${c}</option>`).join('')}</select></div>`).join('');
+    `<div class="field"${md(o)}><p class="label">${o.label}</p><select data-opt="${k}">${(o.choices === 'voices' ? ['none', ...eng.voices] : o.choices).map(c => `<option ${c===o.default?'selected':''}>${c}</option>`).join('')}</select>${o.hint ? `<div class="hint">${o.hint}</div>` : ''}</div>`).join('');
   const rng = ents.filter(([, o]) => o.type === 'range');
   const txt = ents.filter(([, o]) => o.type === 'text');
   $('#optSliders').innerHTML = (txt.length ? txt.map(([k, o]) =>
@@ -378,10 +385,12 @@ function pickEngine() {
   const d = eng.design || {};
   $('#dGE').style.display = d.emotions ? '' : 'none';  // engines without emotion/gender knobs (e.g. Qwen) hide them
   $('#dDesc').placeholder = d.placeholder || 'e.g. A wise old wizard telling a story';
+  const DH = eng.design_help || {};
+  $('#dDescHint').textContent = DH.description || ''; $('#dGenderHint').textContent = DH.gender || ''; $('#dEmotionHint').textContent = DH.emotion || '';
   $('#dEmotion').innerHTML = '<option value="">Neutral</option>' + (d.emotions || []).map(e => `<option>${e}</option>`).join('');
   $('#dSliders').innerHTML = ['speed','pitch','emotion_strength','gender_strength'].filter(k => d[k]).map(k => {
     const [mn, mx, df] = d[k];
-    return `<div class="field"><p class="label">${k.replace('_',' ')}</p><div class="slider"><input type="range" data-d="${k}" min="${mn}" max="${mx}" step="0.1" value="${df}" oninput="this.nextElementSibling.value=this.value"><output>${df}</output></div></div>`;
+    return `<div class="field"><p class="label">${k.replace('_',' ')}</p><div class="slider"><input type="range" data-d="${k}" min="${mn}" max="${mx}" step="0.1" value="${df}" oninput="this.nextElementSibling.value=this.value"><output>${df}</output></div>${DH[k] ? `<div class="hint">${DH[k]}</div>` : ''}</div>`;
   }).join('');
   // clone
   $('#cloneHint').textContent = eng.clone_hint || '';
@@ -515,7 +524,7 @@ function card(it, isNew) {
     <div class="item-text"></div>
     <div class="item-meta"><span class="pill">${it.engine}</span><span class="pill">${it.mode}${it.voice && it.mode==='preset' ? ' · '+it.voice : ''}</span><span>${when}</span>${it.seconds ? `<span>· ${it.seconds}s gen</span>` : ''}<span class="sp"></span>
     <a class="icon" href="${it.url}" download="${it.file}" title="Download"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v12m0 0l-5-5m5 5l5-5M4 21h16"/></svg></a>
-    <button class="icon rev" title="Show in Finder"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7a2 2 0 012-2h4l2 2h8a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2z"/></svg></button>
+    <button class="icon rev" title="${navigator.userAgent.includes('Windows') ? 'Show in Explorer' : 'Show in Finder'}"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7a2 2 0 012-2h4l2 2h8a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2z"/></svg></button>
     <button class="icon del" title="Delete"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h16M9 7V4h6v3m-8 0l1 13h8l1-13"/></svg></button></div>`;
   el.querySelector('.item-text').textContent = it.text; el.querySelector('.item-text').title = it.file;
   const audio = new Audio(it.url), cv = el.querySelector('.wave'), btn = el.querySelector('.play'), tm = el.querySelector('.time');
