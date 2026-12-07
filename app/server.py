@@ -353,13 +353,30 @@ def generate(
         if not key:
             raise HTTPException(400, f"Set your {m['api_key'].get('label', m['label'] + ' API key')} in ⚙︎ Models first")
         req["api_key"] = key
-    reply = worker_for(engine, req).call(req)
-    if not reply.get("ok"):
-        raise HTTPException(500, reply.get("error", "generation failed"))
-    meta = {"engine": engine, "created": now.isoformat(timespec="seconds"), "file": out.name,
-            **{k: v for k, v in req.items() if k not in ("out_path", "api_key")}, **reply}
-    out.with_suffix(".json").write_text(json.dumps(meta, indent=2))
+    with _active_lock:  # keep this folder while the clip is being made (History deletes tidy empty folders)
+        _active[day] = _active.get(day, 0) + 1
+    try:
+        day.mkdir(parents=True, exist_ok=True)
+        reply = worker_for(engine, req).call(req)
+        if not reply.get("ok"):
+            raise HTTPException(500, reply.get("error", "generation failed"))
+        meta = {"engine": engine, "created": now.isoformat(timespec="seconds"), "file": out.name,
+                **{k: v for k, v in req.items() if k not in ("out_path", "api_key")}, **reply}
+        out.with_suffix(".json").write_text(json.dumps(meta, indent=2))
+    finally:
+        with _active_lock:
+            _active[day] -= 1
+            if not _active[day]:
+                del _active[day]
     return item(out)
+
+
+_active: dict[Path, int] = {}  # output folders a running generation will write into
+_active_lock = threading.Lock()
+
+
+def _in_use(d: Path):
+    return any(a == d or d in a.parents for a in _active)
 
 
 def item(wav: Path):
@@ -473,8 +490,19 @@ def history(limit: int = 60):
 def clear_history():
     """Delete every generated clip (all models). Saved voices and snapshots are kept."""
     n = len(list(OUTPUT.glob("*/*/*.wav")))
-    for d in OUTPUT.iterdir():
-        shutil.rmtree(d) if d.is_dir() else d.unlink()
+    with _active_lock:
+        for d in OUTPUT.iterdir():
+            if not d.is_dir():
+                d.unlink()
+            elif not _in_use(d):
+                shutil.rmtree(d)
+            else:  # a clip is being made in here: empty the folders but keep them
+                for day in d.iterdir():
+                    if day.is_dir() and _in_use(day):
+                        for f in day.iterdir():
+                            f.unlink(missing_ok=True) if f.is_file() else shutil.rmtree(f)
+                    else:
+                        shutil.rmtree(day) if day.is_dir() else day.unlink()
     return {"ok": True, "deleted": n}
 
 
@@ -485,9 +513,10 @@ def delete(rel: str):
         raise HTTPException(400, "bad path")
     p.unlink(missing_ok=True)
     p.with_suffix(".json").unlink(missing_ok=True)
-    for d in (p.parent, p.parent.parent):  # tidy empty date/engine folders
-        if d != OUTPUT and d.exists() and not any(d.iterdir()):
-            d.rmdir()
+    with _active_lock:
+        for d in (p.parent, p.parent.parent):  # tidy empty date/engine folders (not ones a clip is being made in)
+            if d != OUTPUT and d.exists() and not _in_use(d) and not any(d.iterdir()):
+                d.rmdir()
     return {"ok": True}
 
 
