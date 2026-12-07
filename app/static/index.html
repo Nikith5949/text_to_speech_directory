@@ -126,6 +126,10 @@ textarea{min-height:170px;resize:vertical;line-height:1.55}
 .icon.del:hover{color:var(--danger)}
 .empty{color:var(--muted);font-size:13.5px;text-align:center;padding:40px 10px}
 .hint{font-size:12px;color:var(--muted);margin-top:6px}
+.rst{float:right;border:0;background:none;padding:0 2px;margin:-2px 0 0 6px;font-size:13px;line-height:1;color:var(--muted);opacity:.3;cursor:pointer;text-transform:none;letter-spacing:0}
+.rst.chg{opacity:1;color:var(--accent)} .rst:hover{opacity:1}
+.rstall{float:right;border:0;background:none;padding:0;font-size:12px;font-weight:600;color:var(--accent);cursor:pointer;text-transform:none;letter-spacing:0}
+.rstall:disabled{color:var(--muted);opacity:.5;cursor:default}
 .mgr-btn{margin-left:auto;border:1px solid var(--line);background:var(--panel);color:var(--text);border-radius:11px;padding:9px 14px;font:inherit;font-size:13.5px;font-weight:600;cursor:pointer;display:inline-flex;gap:8px;align-items:center}
 .mgr-btn:hover{border-color:var(--accent)}
 .mgr-bg{position:fixed;inset:0;background:#0007;display:none;place-items:center;z-index:40;padding:16px}
@@ -360,14 +364,16 @@ function pickEngine() {
   // o.modes (optional) limits an option to some tabs, e.g. ["clone"]; setMode() shows/hides it
   const md = o => o.modes ? ` data-modes="${o.modes.join(' ')}"` : '';
   const esc = s => String(s ?? '').replace(/[&"<]/g, c => ({'&':'&amp;','"':'&quot;','<':'&lt;'})[c]);
+  const rb = o => rstBtn(o.default);  // ↺ next to every parameter: back to its recommended default
   $('#optFields').innerHTML = ents.filter(([, o]) => !o.type).map(([k, o]) =>
-    `<div class="field"${md(o)}><p class="label">${o.label}</p><select data-opt="${k}">${(o.choices === 'voices' ? ['none', ...eng.voices] : o.choices).map(c => `<option ${c===o.default?'selected':''}>${c}</option>`).join('')}</select>${o.hint ? `<div class="hint">${o.hint}</div>` : ''}</div>`).join('');
+    `<div class="field"${md(o)}><p class="label">${o.label}${rb(o)}</p><select data-opt="${k}" data-def="${esc(o.default)}">${(o.choices === 'voices' ? ['none', ...eng.voices] : o.choices).map(c => `<option ${c===o.default?'selected':''}>${c}</option>`).join('')}</select>${o.hint ? `<div class="hint">${o.hint}</div>` : ''}</div>`).join('');
   const rng = ents.filter(([, o]) => o.type === 'range');
   const txt = ents.filter(([, o]) => o.type === 'text');
   $('#optSliders').innerHTML = (txt.length ? txt.map(([k, o]) =>
-    `<div class="field"${md(o)}><p class="label">${o.label}</p><input type="text" data-opt="${k}" value="${esc(o.default)}" placeholder="${esc(o.placeholder)}">${o.hint ? `<div class="hint">${o.hint}</div>` : ''}</div>`).join('') : '')
-    + (rng.length ? '<p class="label">Settings</p><div class="row">' + rng.map(([k, o]) =>
-    `<div class="field"${md(o)}><p class="label" style="text-transform:none;letter-spacing:0">${o.label}</p><div class="slider"><input type="range" data-opt="${k}" min="${o.min}" max="${o.max}" step="${o.step}" value="${o.default}" oninput="this.nextElementSibling.value=this.value"><output>${o.default}</output></div>${o.hint ? `<div class="hint">${o.hint}</div>` : ''}</div>`).join('') + '</div>' : '');
+    `<div class="field"${md(o)}><p class="label">${o.label}${rb(o)}</p><input type="text" data-opt="${k}" data-def="${esc(o.default)}" value="${esc(o.default)}" placeholder="${esc(o.placeholder)}">${o.hint ? `<div class="hint">${o.hint}</div>` : ''}</div>`).join('') : '')
+    + (ents.length ? `<p class="label">${rng.length ? 'Settings' : ''}<button type="button" class="rstall" id="rstAll" title="Put every ${eng.label} parameter back to its recommended default">↺ Reset all to defaults</button></p>` : '')
+    + (rng.length ? '<div class="row">' + rng.map(([k, o]) =>
+    `<div class="field"${md(o)}><p class="label" style="text-transform:none;letter-spacing:0">${o.label}${rb(o)}</p><div class="slider"><input type="range" data-opt="${k}" data-def="${o.default}" min="${o.min}" max="${o.max}" step="${o.step}" value="${o.default}" oninput="this.nextElementSibling.value=this.value"><output>${o.default}</output></div>${o.hint ? `<div class="hint">${o.hint}</div>` : ''}</div>`).join('') + '</div>' : '');
   // tabs
   const modes = Object.keys(MODES).filter(m => eng.features[m]);
   $('#tabs').innerHTML = '<div class="tab-ind" id="tabInd"></div>' + modes.map(m => `<button class="tab" data-m="${m}">${MODES[m]}</button>`).join('');
@@ -390,8 +396,9 @@ function pickEngine() {
   $('#dEmotion').innerHTML = '<option value="">Neutral</option>' + (d.emotions || []).map(e => `<option>${e}</option>`).join('');
   $('#dSliders').innerHTML = ['speed','pitch','emotion_strength','gender_strength'].filter(k => d[k]).map(k => {
     const [mn, mx, df] = d[k];
-    return `<div class="field"><p class="label">${k.replace('_',' ')}</p><div class="slider"><input type="range" data-d="${k}" min="${mn}" max="${mx}" step="0.1" value="${df}" oninput="this.nextElementSibling.value=this.value"><output>${df}</output></div>${DH[k] ? `<div class="hint">${DH[k]}</div>` : ''}</div>`;
+    return `<div class="field"><p class="label">${k.replace('_',' ')}${rstBtn(df)}</p><div class="slider"><input type="range" data-d="${k}" data-def="${df}" min="${mn}" max="${mx}" step="0.1" value="${df}" oninput="this.nextElementSibling.value=this.value"><output>${df}</output></div>${DH[k] ? `<div class="hint">${DH[k]}</div>` : ''}</div>`;
   }).join('');
+  syncRst();
   // clone
   $('#cloneHint').textContent = eng.clone_hint || '';
   renderSaved();
@@ -576,9 +583,41 @@ function applySettings(st) {
   setSel($('#voice'), st.voice); setSel($('#dGender'), st.gender); setSel($('#dEmotion'), st.emotion); setSel($('#savedVoice'), st.saved_voice);
   $('#dDesc').value = st.description || ''; $('#dName').value = st.design_name || ''; $('#normalize').checked = !!st.normalize;
   Object.entries(st.design || {}).forEach(([k, v]) => { const el = document.querySelector(`[data-d="${k}"]`); if (el) { el.value = v; el.nextElementSibling.value = v } });
-  showVoiceInfo();
+  showVoiceInfo(); syncRst();
   if (st.mode && eng.features[st.mode]) setMode(st.mode);
 }
+
+// ---------- reset buttons: every parameter carries data-def (its recommended default) ----------
+function rstBtn(def) {
+  const d = String(def ?? '').replace(/[&"<]/g, c => ({'&':'&amp;','"':'&quot;','<':'&lt;'})[c]);
+  return `<button type="button" class="rst" title="Reset to default (${d === '' ? 'empty' : d})">↺</button>`;
+}
+function isDef(el) {
+  return el.type === 'range' ? parseFloat(el.value) === parseFloat(el.dataset.def) : el.value === el.dataset.def;
+}
+function setDef(el) {
+  if (el.tagName === 'SELECT' && ![...el.options].some(o => o.value === el.dataset.def)) return;
+  el.value = el.dataset.def;
+  if (el.type === 'range') el.nextElementSibling.value = el.value;
+}
+function syncRst() {
+  let any = false;
+  document.querySelectorAll('[data-def]').forEach(el => {
+    const ch = !isDef(el), b = el.closest('.field')?.querySelector('.rst');
+    if (b) b.classList.toggle('chg', ch);
+    if (ch) any = true;
+  });
+  const all = $('#rstAll'); if (all) all.disabled = !any;
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest('.rst, .rstall'); if (!b) return;
+  e.preventDefault();
+  if (b.classList.contains('rstall')) document.querySelectorAll('[data-def]').forEach(setDef);
+  else { const el = b.closest('.field').querySelector('[data-def]'); if (el) setDef(el); }
+  syncRst();
+});
+document.addEventListener('input', e => { if (e.target.dataset?.def != null) syncRst() });
+document.addEventListener('change', e => { if (e.target.dataset?.def != null) syncRst() });
 async function loadSnaps(select) {
   snaps = await api('/api/presets/' + eng.id);
   $('#snapSel').innerHTML = (snaps.length ? '<option value="">— choose a snapshot —</option>' : '<option value="">— none saved —</option>') +

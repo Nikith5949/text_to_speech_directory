@@ -39,12 +39,12 @@
         "0.6B",
         "1.7B"
       ],
-      "default": "0.6B",
+      "default": "1.7B",
       "modes": [
         "preset",
         "clone"
       ],
-      "hint": "0.6B = faster, lighter. 1.7B = better quality and expressiveness, about 3× slower on CPU (downloads ~4 GB on first use)."
+      "hint": "1.7B = best quality and expressiveness (default; on a GPU it's about as fast as 0.6B). 0.6B = lighter and about 3× faster on CPU."
     },
     "language": {
       "label": "Language",
