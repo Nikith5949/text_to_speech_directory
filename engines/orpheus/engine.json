@@ -1,7 +1,7 @@
 {
   "id": "orpheus",
   "label": "Orpheus 3B",
-  "tagline": "Expressive LLM-based TTS · inline emotes like <laugh> <sigh> · slow on CPU",
+  "tagline": "Expressive LLM-based TTS · inline emotes like <laugh> <sigh> · GPU (Vulkan) or CPU",
   "python": ".venv/bin/python",
   "worker": "worker.py",
   "license": "Apache-2.0",
@@ -16,6 +16,16 @@
     "normalize": false
   },
   "options": {
+    "device": {
+      "label": "Run on",
+      "choices": [
+        "auto",
+        "gpu",
+        "cpu"
+      ],
+      "default": "auto",
+      "hint": "auto = graphics card when the Vulkan build is installed, else processor. gpu = force the graphics card (any Vulkan GPU: AMD, NVIDIA, Intel). cpu = processor only: much slower, but leaves the GPU free. Switching loads the model once (~5–10 s)."
+    },
     "temperature": {
       "type": "range",
       "label": "Expressiveness (temperature)",

@@ -12,3 +12,5 @@ presets/
 # API keys for cloud engines
 secrets.json
 .torch-cpu/
+llama-vulkan/
+llama-server.log

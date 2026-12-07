@@ -18,11 +18,13 @@ Open **⚙︎ Models** in the UI to install or remove each engine. Clips are sav
 
 ## GPU
 
-Qwen3-TTS can run on the graphics card. Its installer detects an AMD Radeon (RX 7000 / RX 9000 / AI PRO, Windows, AMD driver 26.2.2+) and installs the ROCm build of PyTorch, or an NVIDIA card and installs the CUDA build. Set `QWEN_GPU=none` before installing to skip it. Pick **Run on: auto / gpu / cpu** per clip; the History list shows which one made each clip.
+Qwen3-TTS and Orpheus can run on the graphics card. For Qwen3-TTS, the installer detects an AMD Radeon (RX 7000 / RX 9000 / AI PRO, Windows, AMD driver 26.2.2+) and installs the ROCm build of PyTorch, or an NVIDIA card and installs the CUDA build. Set `QWEN_GPU=none` before installing to skip it. Pick **Run on: auto / gpu / cpu** per clip; the History list shows which one made each clip.
 
 The ROCm build is very slow on CPU, so a regular CPU PyTorch is kept next to it in `engines/qwen3tts/.torch-cpu` (~0.5 GB) and used when you pick *cpu*. Switching restarts the engine and reloads the model once.
 
 Measured on an RX 9070 XT vs a Ryzen 7 7800X3D: about 12 s per 5 s of speech on the GPU for both 0.6B and 1.7B, against about 25 s (0.6B) and 36 s (1.7B) on the CPU. The ROCm libraries add about 5.5 GB to the engine's environment.
+
+Orpheus 3B can run on the graphics card too, through the official llama.cpp **Vulkan** build (works with AMD, NVIDIA and Intel GPUs, no CUDA or ROCm needed). On Windows its installer downloads that build (~40 MB) into `engines/orpheus/llama-vulkan/`; set `ORPHEUS_GPU=none` to skip it. The worker starts `llama-server` from it on a private localhost port and stops it with the engine. It picks the discrete card over the processor's built-in graphics; set `ORPHEUS_VULKAN_DEVICE=Vulkan1` (see `llama-server --list-devices`) to choose another. Measured on the same machine: about 5 s per 6–7 s of speech on the GPU (faster than real time), against about 20 s per 4 s on the CPU.
 
 ## Adding a model
 

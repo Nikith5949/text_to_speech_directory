@@ -154,7 +154,7 @@ def _sizes_cached(d: Path, ttl=60):
     hit = _size_cache.get(d.name)
     if hit and time.time() - hit[0] < ttl and not (d / ".installing").exists():
         return hit[1]
-    sizes = (_dir_mb(d / "models"), _dir_mb(d / ".venv") + _dir_mb(d / ".torch-cpu"))
+    sizes = (_dir_mb(d / "models"), _dir_mb(d / ".venv") + _dir_mb(d / ".torch-cpu") + _dir_mb(d / "llama-vulkan"))
     _size_cache[d.name] = (time.time(), sizes)
     return sizes
 
@@ -227,7 +227,7 @@ def uninstall_engine(eid: str, models: bool = True):
         raise HTTPException(409, "installation in progress")
     _stop_worker(eid)
     before = _size_mb(ENGINES / eid)
-    for sub in [".venv", ".torch-cpu"] + (["models"] if models else []):
+    for sub in [".venv", ".torch-cpu", "llama-vulkan"] + (["models"] if models else []):
         shutil.rmtree(ENGINES / eid / sub, ignore_errors=True)
     (ENGINES / eid / "install.log").unlink(missing_ok=True)
     _size_cache.pop(eid, None)
@@ -386,7 +386,7 @@ def item(wav: Path):
     return {"id": rel, "url": f"/audio/{rel}", "file": wav.name, "engine": meta.get("engine", wav.parts[-3]),
             "text": meta.get("text", ""), "mode": meta.get("mode", ""), "voice": meta.get("voice", ""),
             "created": meta.get("created", ""), "duration": meta.get("duration"), "seconds": meta.get("seconds"),
-            "device": ("GPU" if str(meta.get("device", "")).startswith("cuda") else "CPU") if meta.get("device") else ""}
+            "device": ("GPU" if str(meta.get("device", "")).startswith(("cuda", "vulkan", "gpu")) else "CPU") if meta.get("device") else ""}
 
 
 PRESETS = ROOT / "presets"  # saved parameter snapshots, one JSON file per engine
