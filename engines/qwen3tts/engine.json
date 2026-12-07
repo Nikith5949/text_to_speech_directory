@@ -1,10 +1,17 @@
 {
   "id": "qwen3tts",
   "label": "Qwen3-TTS",
-  "tagline": "Alibaba Qwen · 9 speakers + style instructions · voice design · cloning · 10 languages · slow on CPU",
+  "tagline": "Alibaba Qwen · 9 speakers + style instructions · voice design · cloning · 10 languages · GPU (AMD ROCm / NVIDIA) or CPU",
   "python": ".venv/bin/python",
   "worker": "worker.py",
   "license": "Apache-2.0",
+  "worker_env": {
+    "MIOPEN_FIND_MODE": "2"
+  },
+  "cpu_env": {
+    "PYTHONPATH": ".torch-cpu",
+    "OPENBLAS_NUM_THREADS": "1"
+  },
   "links": {
     "repo": "https://github.com/QwenLM/Qwen3-TTS",
     "model": "https://huggingface.co/collections/Qwen/qwen3-tts"
@@ -16,6 +23,16 @@
     "normalize": false
   },
   "options": {
+    "device": {
+      "label": "Run on",
+      "choices": [
+        "auto",
+        "gpu",
+        "cpu"
+      ],
+      "default": "auto",
+      "hint": "auto = graphics card when available, else processor. gpu = force the graphics card (AMD ROCm / NVIDIA CUDA). cpu = processor only: about 3× slower, but leaves the GPU free. Switching reloads the model once (~15 s)."
+    },
     "model_size": {
       "label": "Model size",
       "choices": [

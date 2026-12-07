@@ -16,29 +16,39 @@ import soundfile as sf  # noqa: E402
 import torch  # noqa: E402
 from qwen_tts import Qwen3TTSModel  # noqa: E402
 
-DEVICE = "cuda:0" if torch.cuda.is_available() else "cpu"
-DTYPE = torch.bfloat16 if DEVICE != "cpu" else torch.float32
+HAS_GPU = torch.cuda.is_available()  # NVIDIA CUDA or AMD ROCm builds both report through torch.cuda
 KIND = {"preset": "CustomVoice", "design": "VoiceDesign", "clone": "Base"}
 _model = {}
 
 
-def get_model(mode, size):
+def pick_device(choice):
+    """'auto' -> GPU when PyTorch sees one, 'gpu' -> GPU (error if none), 'cpu' -> CPU."""
+    choice = (choice or "auto").lower()
+    if choice == "cpu":
+        return "cpu"
+    if choice == "gpu" and not HAS_GPU:
+        raise RuntimeError("No GPU visible to PyTorch in this engine (install the GPU build, see README). Pick CPU or Auto.")
+    return "cuda:0" if HAS_GPU else "cpu"
+
+
+def get_model(mode, size, device):
     if mode == "design":
         size = "1.7B"  # VoiceDesign only ships in 1.7B
     name = f"Qwen/Qwen3-TTS-12Hz-{size}-{KIND[mode]}"
-    if name not in _model:
+    key = (name, device)
+    if key not in _model:
         _model.clear()
-        if DEVICE != "cpu":
+        if HAS_GPU:
             torch.cuda.empty_cache()
-        kw = {"device_map": DEVICE, "dtype": DTYPE}
+        kw = {"device_map": device, "dtype": torch.float32 if device == "cpu" else torch.bfloat16}
         try:
             import flash_attn  # noqa: F401
-            if DEVICE != "cpu":
+            if device != "cpu":
                 kw["attn_implementation"] = "flash_attention_2"
         except ImportError:
             pass
-        _model[name] = Qwen3TTSModel.from_pretrained(name, **kw)
-    return _model[name]
+        _model[key] = Qwen3TTSModel.from_pretrained(name, **kw)
+    return _model[key]
 
 
 def gen_kwargs(req):
@@ -60,7 +70,8 @@ def handle(req):
     seed = str(req.get("seed", "")).strip()
     if seed.lstrip("-").isdigit():
         torch.manual_seed(int(seed))
-    m = get_model(mode, size)
+    device = pick_device(req.get("device"))
+    m = get_model(mode, size, device)
     kw = gen_kwargs(req)
     t = time.time()
     if mode == "preset":
@@ -88,7 +99,7 @@ def handle(req):
     audio = np.asarray(wavs[0], dtype=np.float32)
     sf.write(req["out_path"], audio, sr)
     return {"ok": True, "path": req["out_path"], "seconds": round(time.time() - t, 2),
-            "duration": round(len(audio) / sr, 2), "device": DEVICE}
+            "duration": round(len(audio) / sr, 2), "device": device}
 
 
 PROTO.write(json.dumps({"ready": True}) + "\n")

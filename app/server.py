@@ -72,12 +72,38 @@ def manifests():
     return out
 
 
+def worker_profile(m, req=None):
+    """Which environment the worker runs in. Engines with a GPU build of PyTorch can keep a fast CPU-only
+    PyTorch next to it (manifest "cpu_env", e.g. PYTHONPATH=.torch-cpu); picking Run on = cpu restarts the
+    worker with that, since one PyTorch build can't be fast on both."""
+    if (req or {}).get("device") == "cpu" and m.get("cpu_env"):
+        return "cpu"
+    return "default"
+
+
+def worker_env(engine_dir: Path, m: dict, profile: str):
+    env = dict(os.environ)
+    extra = dict(m.get("worker_env", {}))
+    if profile == "cpu":
+        extra.update(m.get("cpu_env", {}))
+    for k, v in extra.items():
+        if k == "PYTHONPATH":
+            p = engine_dir / v
+            if not p.exists():
+                continue  # no CPU-only PyTorch installed: the main build runs on CPU instead
+            v = str(p)
+        env[k] = str(v)
+    return env
+
+
 class Worker:
-    def __init__(self, engine_dir: Path, manifest: dict):
+    def __init__(self, engine_dir: Path, manifest: dict, profile: str = "default"):
         self.lock = threading.Lock()
+        self.profile = profile
         self.proc = subprocess.Popen(
             [manifest["_py"], str(engine_dir / manifest["worker"])],
             cwd=engine_dir, stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True, bufsize=1,
+            env=worker_env(engine_dir, manifest, profile),
         )
         first = self.proc.stdout.readline()
         if not first:
@@ -100,14 +126,19 @@ _workers: dict[str, Worker] = {}
 _wlock = threading.Lock()
 
 
-def worker_for(eid):
+def worker_for(eid, req=None):
     m = manifests().get(eid)
     if not m or not m["installed"]:
         raise HTTPException(404, f"engine {eid} not installed")
+    profile = worker_profile(m, req)
     with _wlock:
         w = _workers.get(eid)
+        if w is not None and w.alive() and req is not None and w.profile != profile:
+            with w.lock:  # wait for a running job, then free its RAM / VRAM before loading the other build
+                w.proc.kill()
+            w = None
         if w is None or not w.alive():
-            w = _workers[eid] = Worker(ENGINES / eid, m)
+            w = _workers[eid] = Worker(ENGINES / eid, m, profile)
     return w
 
 
@@ -123,7 +154,7 @@ def _sizes_cached(d: Path, ttl=60):
     hit = _size_cache.get(d.name)
     if hit and time.time() - hit[0] < ttl and not (d / ".installing").exists():
         return hit[1]
-    sizes = (_dir_mb(d / "models"), _dir_mb(d / ".venv"))
+    sizes = (_dir_mb(d / "models"), _dir_mb(d / ".venv") + _dir_mb(d / ".torch-cpu"))
     _size_cache[d.name] = (time.time(), sizes)
     return sizes
 
@@ -196,7 +227,7 @@ def uninstall_engine(eid: str, models: bool = True):
         raise HTTPException(409, "installation in progress")
     _stop_worker(eid)
     before = _size_mb(ENGINES / eid)
-    for sub in [".venv"] + (["models"] if models else []):
+    for sub in [".venv", ".torch-cpu"] + (["models"] if models else []):
         shutil.rmtree(ENGINES / eid / sub, ignore_errors=True)
     (ENGINES / eid / "install.log").unlink(missing_ok=True)
     _size_cache.pop(eid, None)
@@ -322,7 +353,7 @@ def generate(
         if not key:
             raise HTTPException(400, f"Set your {m['api_key'].get('label', m['label'] + ' API key')} in ⚙︎ Models first")
         req["api_key"] = key
-    reply = worker_for(engine).call(req)
+    reply = worker_for(engine, req).call(req)
     if not reply.get("ok"):
         raise HTTPException(500, reply.get("error", "generation failed"))
     meta = {"engine": engine, "created": now.isoformat(timespec="seconds"), "file": out.name,
@@ -337,7 +368,8 @@ def item(wav: Path):
     rel = wav.relative_to(OUTPUT).as_posix()
     return {"id": rel, "url": f"/audio/{rel}", "file": wav.name, "engine": meta.get("engine", wav.parts[-3]),
             "text": meta.get("text", ""), "mode": meta.get("mode", ""), "voice": meta.get("voice", ""),
-            "created": meta.get("created", ""), "duration": meta.get("duration"), "seconds": meta.get("seconds")}
+            "created": meta.get("created", ""), "duration": meta.get("duration"), "seconds": meta.get("seconds"),
+            "device": ("GPU" if str(meta.get("device", "")).startswith("cuda") else "CPU") if meta.get("device") else ""}
 
 
 PRESETS = ROOT / "presets"  # saved parameter snapshots, one JSON file per engine
